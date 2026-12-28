@@ -3,442 +3,329 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Pacific Northwest · Creative Space</title>
+  <title>Pacific Northwest</title>
   <style>
     :root {
-      --bg: #0c1210;
-      --text: #eef2ef;
-      --muted: #a8b5ad;
-      --accent: #7eb8a2;
-      --accent-soft: rgba(126, 184, 162, 0.18);
-      --glass: rgba(255, 255, 255, 0.05);
-      --glass-border: rgba(255, 255, 255, 0.1);
-      --deep: #06100c;
+      --ink: #070d0a;
+      --mist: #c8d5ce;
+      --fog: #8a9a90;
+      --pine: #6b9b82;
+      --snow: #eef3ef;
     }
 
     * { margin: 0; padding: 0; box-sizing: border-box; }
 
-    html { scroll-behavior: smooth; }
-
-    body {
+    html, body {
+      height: 100%;
+      background: var(--ink);
+      color: var(--snow);
       font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      min-height: 100vh;
       overflow-x: hidden;
-      line-height: 1.65;
     }
 
-    /* ========== CLIP-PATH REVEAL LAYER ========== */
-    .reveal-mask {
-      position: fixed;
-      inset: 0;
-      z-index: 50;
-      background: var(--deep);
-      clip-path: inset(0 49.5% 0 49.5%);
-      transition: clip-path 1.8s cubic-bezier(0.77, 0, 0.175, 1);
-      pointer-events: none;
-    }
-
-    .reveal-mask.opened {
-      clip-path: inset(0 0 0 0);
-    }
-
-    .page {
-      opacity: 0;
-      transition: opacity 0.6s ease 0.9s;
-    }
-
-    .page.visible {
-      opacity: 1;
-    }
-
-    /* ========== HERO with real PNW photo ========== */
-    .hero {
+    /* ========== STAGE ========== */
+    .stage {
       position: relative;
+      width: 100%;
       min-height: 100vh;
-      display: flex;
-      align-items: flex-end;
-      justify-content: center;
-      padding: 0 24px 80px;
       overflow: hidden;
     }
 
-    .hero-bg {
-      position: absolute;
-      inset: 0;
-      background-image: url("https://images.unsplash.com/photo-1539655442433-f7d7d867884f?w=1920&q=85");
-      background-size: cover;
-      background-position: center 40%;
-      filter: brightness(0.72) contrast(1.05) saturate(0.95);
-      transform: scale(1.05);
-      transition: transform 12s ease-out;
-    }
-
-    .hero.loaded .hero-bg {
-      transform: scale(1);
-    }
-
-    .hero-overlay {
+    /* The landscape layer — revealed by clip-path */
+    .landscape {
       position: absolute;
       inset: 0;
       background:
-        linear-gradient(to top, rgba(6, 16, 12, 0.92) 0%, rgba(6, 16, 12, 0.55) 35%, rgba(6, 16, 12, 0.25) 60%, transparent 100%),
-        linear-gradient(to right, rgba(6, 16, 12, 0.4) 0%, transparent 40%);
+        linear-gradient(to top, rgba(7,13,10,0.85) 0%, rgba(7,13,10,0.35) 28%, transparent 55%),
+        url("https://images.unsplash.com/photo-1539655442433-f7d7d867884f?w=2400&q=90") center 42% / cover no-repeat;
+      transform: scale(1.12);
+      /* Start fully clipped (invisible) */
+      clip-path: circle(0% at 50% 55%);
+      transition: clip-path 2.4s cubic-bezier(0.77, 0, 0.175, 1), transform 14s cubic-bezier(0.25, 0.1, 0.25, 1);
     }
 
-    .hero-content {
+    .landscape.revealed {
+      clip-path: circle(150% at 50% 55%);
+      transform: scale(1);
+    }
+
+    /* Soft vignette on top of the photo for depth */
+    .vignette {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse 80% 70% at 50% 45%, transparent 30%, rgba(7,13,10,0.55) 100%);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 2s ease 0.8s;
+    }
+
+    .landscape.revealed ~ .vignette {
+      opacity: 1;
+    }
+
+    /* Content that sits on top once the landscape is open */
+    .content {
       position: relative;
       z-index: 2;
-      max-width: 720px;
-      width: 100%;
-      text-align: left;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 0 8vw 12vh;
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 1.2s ease 1.6s, transform 1.2s ease 1.6s;
+    }
+
+    .content.show {
+      opacity: 1;
+      transform: translateY(0);
     }
 
     .eyebrow {
-      display: inline-block;
-      font-size: 0.78rem;
-      letter-spacing: 0.18em;
+      font-size: 0.72rem;
+      letter-spacing: 0.22em;
       text-transform: uppercase;
-      color: var(--accent);
+      color: var(--pine);
       margin-bottom: 18px;
-      opacity: 0;
-      transform: translateY(12px);
-      transition: all 0.8s ease 1.4s;
-    }
-
-    .page.visible .eyebrow {
-      opacity: 1;
-      transform: translateY(0);
     }
 
     h1 {
-      font-size: clamp(2.6rem, 6vw, 4.2rem);
-      font-weight: 600;
-      line-height: 1.12;
-      letter-spacing: -0.02em;
-      margin-bottom: 20px;
-      opacity: 0;
-      transform: translateY(18px);
-      transition: all 0.9s ease 1.55s;
+      font-size: clamp(2.8rem, 7vw, 5rem);
+      font-weight: 500;
+      line-height: 1.05;
+      letter-spacing: -0.03em;
+      max-width: 11ch;
+      margin-bottom: 22px;
     }
 
-    .page.visible h1 {
-      opacity: 1;
-      transform: translateY(0);
-    }
-
-    .hero-lead {
+    .lead {
       font-size: 1.15rem;
-      color: var(--muted);
-      max-width: 480px;
-      margin-bottom: 36px;
-      opacity: 0;
-      transform: translateY(14px);
-      transition: all 0.8s ease 1.7s;
+      color: var(--mist);
+      max-width: 36ch;
+      line-height: 1.55;
+      margin-bottom: 40px;
     }
 
-    .page.visible .hero-lead {
-      opacity: 1;
-      transform: translateY(0);
-    }
-
-    .hero-meta {
+    .meta {
       display: flex;
-      gap: 28px;
+      gap: 32px;
       flex-wrap: wrap;
-      font-size: 0.85rem;
-      color: var(--muted);
-      opacity: 0;
-      transition: opacity 0.8s ease 1.9s;
+      font-size: 0.82rem;
+      color: var(--fog);
     }
 
-    .page.visible .hero-meta {
-      opacity: 1;
-    }
-
-    .hero-meta span {
+    .meta span {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 10px;
     }
 
-    .dot {
-      width: 6px;
-      height: 6px;
+    .meta span::before {
+      content: "";
+      width: 5px;
+      height: 5px;
       border-radius: 50%;
-      background: var(--accent);
+      background: var(--pine);
     }
 
-    .container {
-      max-width: 980px;
-      margin: 0 auto;
-      padding: 0 24px 100px;
+    /* ========== BELOW THE FOLD ========== */
+    .below {
+      background: var(--ink);
+      padding: 100px 8vw 80px;
     }
 
-    section {
-      margin-top: 90px;
+    .below-inner {
+      max-width: 720px;
     }
 
-    .section-label {
-      font-size: 0.72rem;
-      letter-spacing: 0.16em;
+    .label {
+      font-size: 0.7rem;
+      letter-spacing: 0.18em;
       text-transform: uppercase;
-      color: var(--accent);
+      color: var(--pine);
       margin-bottom: 14px;
     }
 
-    h2 {
-      font-size: clamp(1.6rem, 3.5vw, 2.1rem);
-      font-weight: 600;
+    .below h2 {
+      font-size: clamp(1.6rem, 3.5vw, 2rem);
+      font-weight: 500;
       margin-bottom: 16px;
-      letter-spacing: -0.01em;
+      letter-spacing: -0.02em;
     }
 
-    .section-intro {
-      color: var(--muted);
-      max-width: 540px;
-      margin-bottom: 36px;
+    .below p {
+      color: var(--fog);
+      font-size: 1.05rem;
+      line-height: 1.65;
+      margin-bottom: 20px;
     }
 
-    .grid {
+    .cards {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 20px;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-top: 48px;
     }
 
     .card {
-      background: var(--glass);
-      border: 1px solid var(--glass-border);
-      border-radius: 16px;
-      padding: 28px 24px;
-      backdrop-filter: blur(12px);
-      transition: transform 0.35s ease, border-color 0.35s ease, background 0.35s ease;
-    }
-
-    .card:hover {
-      transform: translateY(-4px);
-      border-color: rgba(126, 184, 162, 0.35);
-      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 14px;
+      padding: 22px 20px;
+      background: rgba(255,255,255,0.03);
     }
 
     .card h3 {
-      font-size: 1.05rem;
-      margin-bottom: 10px;
-      font-weight: 600;
+      font-size: 0.95rem;
+      font-weight: 500;
+      margin-bottom: 8px;
     }
 
     .card p {
-      font-size: 0.92rem;
-      color: var(--muted);
+      font-size: 0.88rem;
+      color: var(--fog);
+      margin: 0;
+      line-height: 1.5;
     }
 
+    /* Build section */
     .build {
-      background: linear-gradient(160deg, rgba(126, 184, 162, 0.08), transparent 60%);
-      border: 1px solid var(--glass-border);
-      border-radius: 20px;
-      padding: 40px 32px;
+      margin-top: 80px;
+      padding-top: 60px;
+      border-top: 1px solid rgba(255,255,255,0.08);
     }
 
-    .guide-block {
-      margin-top: 28px;
-      padding-top: 24px;
-      border-top: 1px solid var(--glass-border);
+    .build h3 {
+      font-size: 1.15rem;
+      font-weight: 500;
+      margin: 28px 0 12px;
     }
 
-    .guide-block h3 {
-      font-size: 1.05rem;
-      margin-bottom: 10px;
-    }
-
-    .guide-block p, .guide-block li {
-      color: var(--muted);
+    .build ul, .build ol {
+      margin: 12px 0 0 18px;
+      color: var(--fog);
       font-size: 0.95rem;
     }
 
-    .guide-block ul {
-      margin: 12px 0 0 18px;
-    }
-
-    .guide-block li {
-      margin-bottom: 6px;
-    }
-
-    .prompt-list {
-      margin-top: 20px;
-      font-size: 0.88rem;
-      color: var(--muted);
-    }
-
-    .prompt-list li {
-      margin-bottom: 8px;
-      padding-left: 4px;
+    .build li {
+      margin-bottom: 7px;
+      line-height: 1.5;
     }
 
     footer {
       text-align: center;
-      padding: 60px 24px 40px;
-      color: var(--muted);
-      font-size: 0.85rem;
-    }
-
-    footer .sig {
-      margin-top: 8px;
+      padding: 50px 24px 40px;
+      color: var(--fog);
+      font-size: 0.82rem;
       opacity: 0.7;
     }
 
-    .effect-note {
-      position: absolute;
-      bottom: 24px;
-      right: 24px;
-      background: rgba(6, 16, 12, 0.75);
-      backdrop-filter: blur(10px);
-      border: 1px solid var(--glass-border);
-      border-radius: 10px;
-      padding: 10px 14px;
-      font-size: 0.78rem;
-      color: var(--muted);
-      max-width: 220px;
-      opacity: 0;
-      transition: opacity 0.3s ease;
-      pointer-events: none;
-      z-index: 5;
-    }
-
-    .hero:hover .effect-note {
-      opacity: 1;
-    }
-
     @media (max-width: 600px) {
-      .hero { padding-bottom: 56px; }
-      .build { padding: 28px 20px; }
-      .effect-note { display: none; }
+      .content { padding: 0 6vw 10vh; }
+      .below { padding: 70px 6vw 60px; }
+      .meta { gap: 18px; }
     }
   </style>
 </head>
 <body>
 
-  <!-- Clip-path reveal mask -->
-  <div class="reveal-mask" id="revealMask"></div>
+  <div class="stage">
+    <div class="landscape" id="landscape"></div>
+    <div class="vignette"></div>
 
-  <div class="page" id="page">
-    <!-- Hero -->
-    <section class="hero" id="hero">
-      <div class="hero-bg"></div>
-      <div class="hero-overlay"></div>
-
-      <div class="hero-content">
-        <div class="eyebrow">Pacific Northwest · Living page</div>
-        <h1>Still water.<br>High country.</h1>
-        <p class="hero-lead">
-          A simple personal page that starts with a real mountain lake and opens with a clean clip-path reveal.
-        </p>
-        <div class="hero-meta">
-          <span><span class="dot"></span> Mount Shuksan reflection</span>
-          <span><span class="dot"></span> Real photograph</span>
-          <span><span class="dot"></span> Clip-path reveal</span>
-        </div>
+    <div class="content" id="content">
+      <div class="eyebrow">North Cascades · Washington</div>
+      <h1>Still water.<br>High country.</h1>
+      <p class="lead">
+        A real photograph of Mount Shuksan reflected in Picture Lake. The page opens with a single, deliberate reveal.
+      </p>
+      <div class="meta">
+        <span>Real landscape</span>
+        <span>Clip-path circle expand</span>
+        <span>No generated images</span>
       </div>
-
-      <div class="effect-note">
-        Hover tip: This opening uses a CSS clip-path that expands from a thin vertical slit to the full screen.
-      </div>
-    </section>
-
-    <div class="container">
-      <section>
-        <div class="section-label">About</div>
-        <h2>A quiet place to start</h2>
-        <p class="section-intro">
-          This page is a working demonstration. It shows how a real landscape photograph and one carefully chosen motion can feel intentional instead of decorative.
-        </p>
-
-        <div class="grid">
-          <div class="card">
-            <h3>Real scene</h3>
-            <p>The background is a photograph of Mount Shuksan reflected in Picture Lake, North Cascades, Washington. No generated imagery.</p>
-          </div>
-          <div class="card">
-            <h3>Clip-path reveal</h3>
-            <p>On load the page is hidden behind a narrow vertical mask. The mask expands outward, revealing the landscape and content together.</p>
-          </div>
-          <div class="card">
-            <h3>Kept light</h3>
-            <p>One HTML file, pure CSS for the reveal, no heavy libraries. Easy to inspect, change, or hand to a student.</p>
-          </div>
-        </div>
-      </section>
-
-      <section>
-        <div class="build">
-          <div class="section-label">Build Your Own</div>
-          <h2>How this page was made</h2>
-          <p class="section-intro" style="margin-bottom: 0;">
-            The goal is small and clear: a blank page → a little personality → a live link → keep improving it. Most of the work is done by asking an AI assistant in plain language.
-          </p>
-
-          <div class="guide-block">
-            <h3>Student Guide</h3>
-            <p>Talk to the assistant like this:</p>
-            <ul>
-              <li>“Make me a simple page with a real Pacific Northwest mountain lake photo.”</li>
-              <li>“Open the page with a clip-path reveal that starts as a thin line and expands.”</li>
-              <li>“Keep the colors quiet — deep greens and soft mist.”</li>
-              <li>“Add a short section that explains how the page was built.”</li>
-            </ul>
-            <p style="margin-top: 14px;">You do not need to know the technical terms. Describe the feeling and the assistant handles the details. After it is live, change anything by saying what you want differently.</p>
-          </div>
-
-          <div class="guide-block">
-            <h3>Teacher / Parent Guide</h3>
-            <p>Principles this flow is meant to teach:</p>
-            <ul>
-              <li>Start tiny. A blank page that actually works is more valuable than a complicated unfinished idea.</li>
-              <li>Ownership comes from personalization. Even a single real photo or a short sentence makes it theirs.</li>
-              <li>Publishing is a separate, concrete step. Seeing the page on the public internet is the moment it becomes real.</li>
-              <li>Understanding can follow action. The student sees the result first, then asks how pieces work.</li>
-              <li>Iteration is normal and fast when the AI is doing the heavy lifting. The student’s job is to notice and direct.</li>
-            </ul>
-          </div>
-
-          <div class="guide-block">
-            <h3>Prompt history (abbreviated, kept current)</h3>
-            <ol class="prompt-list">
-              <li>Create a simple personal website with student and teacher guides focused on understanding, not just automation.</li>
-              <li>Simplify: smallest goal is a blank page, then let others reach it, then iterate. AI builds; student directs.</li>
-              <li>Prefer GitHub Pages. Phrase the student guide in the assistant’s voice.</li>
-              <li>Stand up a real test page in a new public repo and enable Pages.</li>
-              <li>Make the page cool and professional with hover explanations for each effect.</li>
-              <li>Add a Build Your Own section containing the guides and an accurate, abbreviated prompt history.</li>
-              <li>Implement a clip-path reveal using a real Pacific Northwest mountain + forest + water photograph (no generated images).</li>
-            </ol>
-          </div>
-        </div>
-      </section>
     </div>
-
-    <footer>
-      <div>Living demo · Updated as the page evolves</div>
-      <div class="sig">— built with AI assistance · real landscape photograph</div>
-    </footer>
   </div>
 
-  <script>
-    const mask = document.getElementById('revealMask');
-    const page = document.getElementById('page');
-    const hero = document.getElementById('hero');
+  <div class="below">
+    <div class="below-inner">
+      <div class="label">About this page</div>
+      <h2>One motion. One place.</h2>
+      <p>
+        The opening is a CSS clip-path that starts as a tiny circle and expands until the entire landscape is visible. The photograph then slowly settles from a slight zoom. Everything else is kept quiet so the place can do the work.
+      </p>
 
+      <div class="cards">
+        <div class="card">
+          <h3>The reveal</h3>
+          <p>A circle grows from the center of the frame until it covers the full viewport. Pure CSS, no libraries.</p>
+        </div>
+        <div class="card">
+          <h3>The photograph</h3>
+          <p>Mount Shuksan and Picture Lake, North Cascades. A classic Pacific Northwest reflection scene.</p>
+        </div>
+        <div class="card">
+          <h3>The point</h3>
+          <p>Show that a single well-chosen image and one intentional motion can feel stronger than many effects stacked together.</p>
+        </div>
+      </div>
+
+      <div class="build">
+        <div class="label">Build Your Own</div>
+        <h2>How this was made</h2>
+        <p>
+          Smallest useful goal first: a page that exists, then a page that feels like a place, then a page that other people can open.
+        </p>
+
+        <h3>Student Guide</h3>
+        <p style="color:var(--fog)">Talk to the assistant in normal language:</p>
+        <ul>
+          <li>“Use a real Pacific Northwest mountain lake photo.”</li>
+          <li>“Open the page with a circle that expands from the center.”</li>
+          <li>“Keep the colors quiet and let the landscape be the main thing.”</li>
+          <li>“Add a short explanation of how it was built.”</li>
+        </ul>
+        <p style="color:var(--fog); margin-top:14px">You describe the feeling. The assistant handles the details. Then you look at the result and ask for the next change.</p>
+
+        <h3>Teacher / Parent Guide</h3>
+        <ul>
+          <li>Start tiny. A working page is more valuable than an unfinished complex idea.</li>
+          <li>Ownership comes from personalization — even one real photograph makes it theirs.</li>
+          <li>Publishing is a concrete moment. Seeing the live link is when it becomes real.</li>
+          <li>Understanding can follow seeing. The student experiences the result first, then asks how.</li>
+          <li>Iteration is fast when the AI does the building. The student’s job is to notice and direct.</li>
+        </ul>
+
+        <h3>Prompt history (kept current)</h3>
+        <ol>
+          <li>Simple personal page + student/teacher guides focused on understanding.</li>
+          <li>Smallest goal: blank page → live link → iterate. AI builds, student directs.</li>
+          <li>Prefer GitHub Pages. Student guide in the assistant’s voice.</li>
+          <li>Stand up a real test page in a public repo.</li>
+          <li>Make it cool with hover explanations for effects.</li>
+          <li>Add Build Your Own section with guides + accurate abbreviated prompt history.</li>
+          <li>Clip-path reveal using a real Pacific Northwest mountain + forest + water photograph.</li>
+          <li>Revise: previous reveal felt lackluster. Rebuild with a stronger circular expand and more atmospheric treatment of the landscape.</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    Living demo · Updated as the page evolves · Real landscape photograph
+  </footer>
+
+  <script>
+    const landscape = document.getElementById('landscape');
+    const content = document.getElementById('content');
+
+    // Start the reveal shortly after load so the black frame is felt
     requestAnimationFrame(() => {
       setTimeout(() => {
-        mask.classList.add('opened');
-        page.classList.add('visible');
-        hero.classList.add('loaded');
-      }, 380);
+        landscape.classList.add('revealed');
+        content.classList.add('show');
+      }, 420);
     });
-
-    mask.addEventListener('transitionend', () => {
-      mask.style.display = 'none';
-    }, { once: true });
   </script>
 </body>
 </html>
