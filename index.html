@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Creative Test Page</title>
+  <title>Creative Space · Build Your Own</title>
   <style>
     :root {
       --bg: #0b0d12;
@@ -16,11 +16,7 @@
       --card-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
     }
 
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
 
     body {
       font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
@@ -28,10 +24,9 @@
       color: var(--text);
       min-height: 100vh;
       overflow-x: hidden;
-      line-height: 1.6;
+      line-height: 1.65;
     }
 
-    /* 1. Soft animated gradient background */
     .bg-gradient {
       position: fixed;
       inset: 0;
@@ -47,7 +42,6 @@
       100% { background-position: 0% 50%; }
     }
 
-    /* 2. Subtle floating particles */
     .particles {
       position: fixed;
       inset: 0;
@@ -72,7 +66,6 @@
       100% { transform: translateY(-20vh) scale(1); opacity: 0; }
     }
 
-    /* Cursor glow */
     .cursor-glow {
       position: fixed;
       width: 280px;
@@ -82,30 +75,37 @@
       pointer-events: none;
       z-index: -1;
       transform: translate(-50%, -50%);
-      transition: opacity 0.3s;
     }
 
-    /* Layout */
     .container {
       max-width: 1100px;
       margin: 0 auto;
-      padding: 80px 24px 120px;
+      padding: 80px 24px 100px;
+    }
+
+    /* Hero */
+    .hero {
       display: grid;
-      grid-template-columns: 1.1fr 0.9fr;
+      grid-template-columns: 1.15fr 0.85fr;
       gap: 48px;
       align-items: start;
+      margin-bottom: 100px;
     }
 
     @media (max-width: 800px) {
-      .container {
-        grid-template-columns: 1fr;
-        padding-top: 60px;
-      }
+      .hero { grid-template-columns: 1fr; }
     }
 
-    /* 4 + 5. Typewriter + hover-reactive letters */
+    .section-label {
+      font-size: 0.75rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+
     .hero h1 {
-      font-size: clamp(2.4rem, 5vw, 3.6rem);
+      font-size: clamp(2.4rem, 5vw, 3.5rem);
       font-weight: 600;
       letter-spacing: -0.03em;
       line-height: 1.15;
@@ -125,13 +125,12 @@
     }
 
     .hero p {
-      font-size: 1.15rem;
+      font-size: 1.1rem;
       color: var(--muted);
       max-width: 480px;
-      margin-bottom: 36px;
+      margin-bottom: 28px;
     }
 
-    /* 6. Soft underline that grows */
     .link {
       position: relative;
       color: var(--accent);
@@ -152,58 +151,13 @@
       transition: transform 0.35s ease;
     }
 
-    .link:hover::after {
-      transform: scaleX(1);
-    }
+    .link:hover::after { transform: scaleX(1); }
 
-    /* Glass cards + 3D tilt */
-    .card {
-      background: var(--glass);
-      border: 1px solid var(--glass-border);
-      border-radius: 18px;
-      padding: 28px;
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      box-shadow: var(--card-shadow);
-      transition: transform 0.15s ease, box-shadow 0.15s ease;
-      transform-style: preserve-3d;
-      position: relative;
-    }
-
-    .card h3 {
-      font-size: 1.15rem;
-      margin-bottom: 10px;
-      font-weight: 600;
-    }
-
-    .card p {
-      color: var(--muted);
-      font-size: 0.95rem;
-    }
-
-    /* Magnetic pull (subtle) */
-    .magnetic {
-      transition: transform 0.2s ease;
-    }
-
-    /* Scroll reveal */
-    .reveal {
-      opacity: 0;
-      transform: translateY(30px);
-      transition: opacity 0.7s ease, transform 0.7s ease;
-    }
-
-    .reveal.visible {
-      opacity: 1;
-      transform: translateY(0);
-    }
-
-    /* Interest pills */
     .pills {
       display: flex;
       flex-wrap: wrap;
       gap: 10px;
-      margin-top: 28px;
+      margin-top: 32px;
     }
 
     .pill {
@@ -221,7 +175,38 @@
       background: rgba(124, 156, 255, 0.25);
     }
 
-    /* Floating how-it-was-made badges */
+    /* Cards */
+    .card {
+      background: var(--glass);
+      border: 1px solid var(--glass-border);
+      border-radius: 18px;
+      padding: 26px;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow: var(--card-shadow);
+      transition: transform 0.15s ease;
+      transform-style: preserve-3d;
+      position: relative;
+    }
+
+    .card h3 {
+      font-size: 1.1rem;
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+
+    .card p {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .right-column {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* How badge */
     .how {
       position: absolute;
       top: 12px;
@@ -267,30 +252,142 @@
       transform: translateY(0);
     }
 
-    .section-label {
-      font-size: 0.75rem;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
+    /* Reveal */
+    .reveal {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ========== BUILD YOUR OWN SECTION ========== */
+    .build-section {
+      margin-top: 40px;
+      padding-top: 80px;
+      border-top: 1px solid var(--glass-border);
+    }
+
+    .build-section h2 {
+      font-size: clamp(1.8rem, 4vw, 2.4rem);
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      margin-bottom: 12px;
+    }
+
+    .build-intro {
       color: var(--muted);
+      max-width: 640px;
+      margin-bottom: 48px;
+      font-size: 1.05rem;
+    }
+
+    .guide-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 28px;
+      margin-bottom: 56px;
+    }
+
+    @media (max-width: 800px) {
+      .guide-grid { grid-template-columns: 1fr; }
+    }
+
+    .guide-card {
+      background: var(--glass);
+      border: 1px solid var(--glass-border);
+      border-radius: 18px;
+      padding: 32px;
+      backdrop-filter: blur(12px);
+    }
+
+    .guide-card h3 {
+      font-size: 1.25rem;
+      margin-bottom: 18px;
+      color: var(--accent);
+    }
+
+    .guide-card p,
+    .guide-card li {
+      color: var(--muted);
+      font-size: 0.95rem;
+      margin-bottom: 12px;
+    }
+
+    .guide-card ul {
+      padding-left: 18px;
       margin-bottom: 16px;
     }
 
-    .right-column {
-      display: flex;
-      flex-direction: column;
-      gap: 24px;
+    .guide-card li {
+      margin-bottom: 8px;
+    }
+
+    .guide-card strong {
+      color: var(--text);
+      font-weight: 500;
+    }
+
+    /* Prompt history */
+    .prompt-history {
+      background: rgba(0,0,0,0.25);
+      border: 1px solid var(--glass-border);
+      border-radius: 18px;
+      padding: 32px;
+    }
+
+    .prompt-history h3 {
+      font-size: 1.2rem;
+      margin-bottom: 8px;
+    }
+
+    .prompt-note {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-bottom: 28px;
+      font-style: italic;
+    }
+
+    .prompt-item {
+      margin-bottom: 22px;
+      padding-bottom: 22px;
+      border-bottom: 1px solid var(--glass-border);
+    }
+
+    .prompt-item:last-child {
+      margin-bottom: 0;
+      padding-bottom: 0;
+      border-bottom: none;
+    }
+
+    .prompt-label {
+      font-size: 0.75rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    .prompt-text {
+      color: var(--muted);
+      font-size: 0.95rem;
+      line-height: 1.55;
     }
 
     footer {
-      grid-column: 1 / -1;
       margin-top: 80px;
-      padding-top: 32px;
+      padding-top: 28px;
       border-top: 1px solid var(--glass-border);
       color: var(--muted);
       font-size: 0.9rem;
       display: flex;
       justify-content: space-between;
       align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
     }
 
     .signature {
@@ -305,70 +402,175 @@
   <div class="cursor-glow" id="cursorGlow"></div>
 
   <div class="container">
-    <!-- Left column -->
-    <div>
-      <div class="hero reveal">
-        <div class="section-label">Personal page · Test</div>
+
+    <!-- ========== HERO ========== -->
+    <div class="hero">
+      <div class="reveal">
+        <div class="section-label">Personal page · Living demo</div>
         <h1 id="title">Creative Space</h1>
         <p>
           A quiet place for ideas, experiments, and the things I’m currently exploring.
           Built entirely with basic front-end techniques so every effect can be understood and recreated.
         </p>
-        <a href="#" class="link">Explore the ideas →</a>
+        <a href="#build" class="link">See how this was made →</a>
+
+        <div class="pills">
+          <div class="pill">Design systems</div>
+          <div class="pill">Quiet interfaces</div>
+          <div class="pill">Learning in public</div>
+          <div class="pill">Creative coding</div>
+        </div>
       </div>
 
-      <div class="pills reveal" style="margin-top: 40px;">
-        <div class="pill">Design systems</div>
-        <div class="pill">Quiet interfaces</div>
-        <div class="pill">Learning in public</div>
-        <div class="pill">Creative coding</div>
+      <div class="right-column">
+        <div class="card magnetic reveal" data-tilt>
+          <div class="how">?
+            <div class="how-tooltip">
+              <strong>Glass + 3D tilt</strong><br>
+              CSS backdrop-filter for the frosted look. Light JS tracks the mouse and applies rotateX/Y.
+            </div>
+          </div>
+          <h3>Glass Card</h3>
+          <p>Frosted surface with soft depth. Move your mouse to feel the gentle tilt.</p>
+        </div>
+
+        <div class="card magnetic reveal" data-tilt>
+          <div class="how">?
+            <div class="how-tooltip">
+              <strong>Magnetic response</strong><br>
+              Elements lean slightly toward the cursor using simple distance math and CSS transform.
+            </div>
+          </div>
+          <h3>Magnetic Interaction</h3>
+          <p>Cards gently respond to the pointer. Kept subtle on purpose.</p>
+        </div>
+
+        <div class="card magnetic reveal" data-tilt>
+          <div class="how">?
+            <div class="how-tooltip">
+              <strong>Living letters</strong><br>
+              Each letter is wrapped so CSS can lift and glow it on hover.
+            </div>
+          </div>
+          <h3>Living Typography</h3>
+          <p>Hover the big title. Individual letters react.</p>
+        </div>
       </div>
     </div>
 
-    <!-- Right column -->
-    <div class="right-column">
-      <div class="card magnetic reveal" data-tilt>
-        <div class="how">?
-          <div class="how-tooltip">
-            <strong>Glassmorphism + 3D tilt</strong><br>
-            CSS <code>backdrop-filter: blur()</code> for the frosted look. Lightweight JS tracks mouse position and applies <code>rotateX/Y</code> transforms.
-          </div>
-        </div>
-        <h3>Glass Card</h3>
-        <p>Frosted surface with soft depth. Move your mouse over this card to feel the gentle 3D tilt.</p>
+    <!-- ========== BUILD YOUR OWN ========== -->
+    <section class="build-section" id="build">
+      <div class="reveal">
+        <div class="section-label">Transparency</div>
+        <h2>Build Your Own</h2>
+        <p class="build-intro">
+          This page was made with an AI assistant. The guides below show how a student can create something similar, and how a teacher or parent can support the process. The prompt history is kept honest and will be updated whenever this page changes in a meaningful way.
+        </p>
       </div>
 
-      <div class="card magnetic reveal" data-tilt>
-        <div class="how">?
-          <div class="how-tooltip">
-            <strong>Magnetic pull</strong><br>
-            Elements slightly lean toward the cursor using a simple distance calculation and CSS transform. Purely visual, no real physics.
-          </div>
+      <div class="guide-grid">
+        <!-- Student Guide -->
+        <div class="guide-card reveal">
+          <h3>Student Guide</h3>
+          <p><strong>You don’t need to know how to code.</strong> You just need to be able to describe what you want and ask questions when something is unclear.</p>
+          
+          <p><strong>What we’re going to do together:</strong></p>
+          <ul>
+            <li>Make a simple page that lives on the internet</li>
+            <li>Make it look like it belongs to you</li>
+            <li>Understand what each change actually does</li>
+          </ul>
+
+          <p><strong>How it works:</strong></p>
+          <ul>
+            <li>You talk to the AI in normal language</li>
+            <li>The AI builds the page and explains what it just did</li>
+            <li>You look at the result and say what you want next</li>
+            <li>We keep going in small steps</li>
+          </ul>
+
+          <p><strong>First real goal:</strong> Get a blank page online that you can open on any phone or computer. After that we make it personal.</p>
+
+          <p><strong>Important:</strong> If something feels confusing, say so. The point is not speed — the point is that you understand what is happening.</p>
         </div>
-        <h3>Magnetic Interaction</h3>
-        <p>Cards and buttons gently respond to the pointer. The effect is subtle on purpose so it stays elegant.</p>
+
+        <!-- Teacher Guide -->
+        <div class="guide-card reveal">
+          <h3>Teacher / Parent Guide</h3>
+          <p><strong>Core idea:</strong> The AI does the technical work. The student does the thinking and the deciding.</p>
+
+          <p><strong>What to protect:</strong></p>
+          <ul>
+            <li>The student should always be able to explain, in their own words, what the page currently does</li>
+            <li>Changes should stay small enough that the student can notice and describe the difference</li>
+            <li>Ownership comes from personalization, not from writing the code by hand</li>
+          </ul>
+
+          <p><strong>Good questions to ask the student:</strong></p>
+          <ul>
+            <li>“What just changed?”</li>
+            <li>“Why do you think it looks like that now?”</li>
+            <li>“What would you like to try next?”</li>
+          </ul>
+
+          <p><strong>What to avoid:</strong> Letting the AI finish everything in one go while the student only watches. The conversation itself is the learning.</p>
+
+          <p><strong>Technical path used here:</strong> A free public page on GitHub. No paid services required.</p>
+        </div>
       </div>
 
-      <div class="card magnetic reveal" data-tilt>
-        <div class="how">?
-          <div class="how-tooltip">
-            <strong>Hover-reactive letters</strong><br>
-            Each letter is wrapped in a <code>&lt;span&gt;</code>. CSS handles the lift and glow on hover. Entrance uses a soft fade.
+      <!-- Prompt History -->
+      <div class="prompt-history reveal">
+        <h3>How this version was made</h3>
+        <p class="prompt-note">
+          These are the key requests that shaped the current page. Minor wording changes and polish steps are left out. This list will be updated when the page changes in a meaningful way.
+        </p>
+
+        <div class="prompt-item">
+          <div class="prompt-label">Starting point</div>
+          <div class="prompt-text">
+            Create a simple personal page. Keep the first goal very small: a blank page that can be put on the internet. The AI should build it while explaining what is happening in plain language. Later the student can make it personal.
           </div>
         </div>
-        <h3>Living Typography</h3>
-        <p>Hover the big title on the left. Individual letters react with a soft lift and glow.</p>
+
+        <div class="prompt-item">
+          <div class="prompt-label">Hosting choice</div>
+          <div class="prompt-text">
+            Prefer GitHub Pages as the free way to put the page online. Keep the explanation simple — no technical jargon about how hosting works.
+          </div>
+        </div>
+
+        <div class="prompt-item">
+          <div class="prompt-label">Design direction</div>
+          <div class="prompt-text">
+            Make the page look cool, professional, and creative. Add interesting visual effects that show what is possible with basic AI help. Nothing needs to be functional — the goal is visual and interactive craft. Every special effect should have a hover explanation so someone can understand how it was made.
+          </div>
+        </div>
+
+        <div class="prompt-item">
+          <div class="prompt-label">Effects requested</div>
+          <div class="prompt-text">
+            Soft animated background, floating particles, glass-style cards, 3D tilt on mouse movement, subtle magnetic response, letters that react on hover, growing underlines, and scroll reveals. Keep everything refined rather than flashy.
+          </div>
+        </div>
+
+        <div class="prompt-item">
+          <div class="prompt-label">Guides + transparency</div>
+          <div class="prompt-text">
+            Add a “Build Your Own” section that contains a Student Guide and a Teacher/Parent Guide written in plain language. Also include an honest, abbreviated list of the prompts that led to this version of the page. Keep that list accurate as the page continues to change.
+          </div>
+        </div>
       </div>
-    </div>
+    </section>
 
     <footer class="reveal">
-      <div>Built as a demonstration of pure front-end craft</div>
-      <div class="signature">— test page</div>
+      <div>Living demo · Updated as the page evolves</div>
+      <div class="signature">— built with AI assistance</div>
     </footer>
   </div>
 
   <script>
-    // Create particles
+    // Particles
     const particleContainer = document.getElementById('particles');
     for (let i = 0; i < 28; i++) {
       const p = document.createElement('div');
@@ -387,7 +589,7 @@
       glow.style.top = e.clientY + 'px';
     });
 
-    // Split title into letters for hover effect
+    // Split title into letters
     const title = document.getElementById('title');
     const text = title.textContent;
     title.textContent = '';
@@ -397,7 +599,6 @@
       title.appendChild(span);
     });
 
-    // Soft entrance
     title.style.opacity = '0';
     setTimeout(() => {
       title.style.transition = 'opacity 1.2s ease';
@@ -421,20 +622,6 @@
       });
     });
 
-    // Magnetic effect (very subtle)
-    document.querySelectorAll('.magnetic').forEach(el => {
-      el.addEventListener('mousemove', (e) => {
-        const rect = el.getBoundingClientRect();
-        const x = e.clientX - rect.left - rect.width / 2;
-        const y = e.clientY - rect.top - rect.height / 2;
-        // Keep the tilt and add a tiny magnetic offset
-        const current = el.style.transform || '';
-        if (!current.includes('translate')) {
-          el.style.transform = current + ` translate(${x * 0.04}px, ${y * 0.04}px)`;
-        }
-      });
-    });
-
     // Scroll reveal
     const observer = new IntersectionObserver((entries) => {
       entries.forEach(entry => {
@@ -442,7 +629,7 @@
           entry.target.classList.add('visible');
         }
       });
-    }, { threshold: 0.12 });
+    }, { threshold: 0.1 });
 
     document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
   </script>
