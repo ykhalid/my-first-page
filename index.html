@@ -3,20 +3,22 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Creative Space · Build Your Own</title>
+  <title>Pacific Northwest · Creative Space</title>
   <style>
     :root {
-      --bg: #0b0d12;
-      --text: #e8eaef;
-      --muted: #9aa3b5;
-      --accent: #7c9cff;
-      --accent-soft: rgba(124, 156, 255, 0.15);
-      --glass: rgba(255, 255, 255, 0.04);
-      --glass-border: rgba(255, 255, 255, 0.08);
-      --card-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+      --bg: #0c1210;
+      --text: #eef2ef;
+      --muted: #a8b5ad;
+      --accent: #7eb8a2;
+      --accent-soft: rgba(126, 184, 162, 0.18);
+      --glass: rgba(255, 255, 255, 0.05);
+      --glass-border: rgba(255, 255, 255, 0.1);
+      --deep: #06100c;
     }
 
     * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
 
     body {
       font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
@@ -27,611 +29,416 @@
       line-height: 1.65;
     }
 
-    .bg-gradient {
+    /* ========== CLIP-PATH REVEAL LAYER ========== */
+    .reveal-mask {
       position: fixed;
       inset: 0;
-      background: linear-gradient(135deg, #0b0d12 0%, #12162a 40%, #0f1a2e 70%, #0b0d12 100%);
-      background-size: 200% 200%;
-      animation: gradientShift 18s ease infinite;
-      z-index: -3;
-    }
-
-    @keyframes gradientShift {
-      0% { background-position: 0% 50%; }
-      50% { background-position: 100% 50%; }
-      100% { background-position: 0% 50%; }
-    }
-
-    .particles {
-      position: fixed;
-      inset: 0;
-      z-index: -2;
+      z-index: 50;
+      background: var(--deep);
+      clip-path: inset(0 49.5% 0 49.5%);
+      transition: clip-path 1.8s cubic-bezier(0.77, 0, 0.175, 1);
       pointer-events: none;
+    }
+
+    .reveal-mask.opened {
+      clip-path: inset(0 0 0 0);
+    }
+
+    .page {
+      opacity: 0;
+      transition: opacity 0.6s ease 0.9s;
+    }
+
+    .page.visible {
+      opacity: 1;
+    }
+
+    /* ========== HERO with real PNW photo ========== */
+    .hero {
+      position: relative;
+      min-height: 100vh;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 0 24px 80px;
       overflow: hidden;
     }
 
-    .particle {
+    .hero-bg {
       position: absolute;
-      width: 3px;
-      height: 3px;
-      background: rgba(124, 156, 255, 0.35);
-      border-radius: 50%;
-      animation: float linear infinite;
+      inset: 0;
+      background-image: url("https://images.unsplash.com/photo-1539655442433-f7d7d867884f?w=1920&q=85");
+      background-size: cover;
+      background-position: center 40%;
+      filter: brightness(0.72) contrast(1.05) saturate(0.95);
+      transform: scale(1.05);
+      transition: transform 12s ease-out;
     }
 
-    @keyframes float {
-      0% { transform: translateY(100vh) scale(0.4); opacity: 0; }
-      10% { opacity: 0.6; }
-      90% { opacity: 0.4; }
-      100% { transform: translateY(-20vh) scale(1); opacity: 0; }
+    .hero.loaded .hero-bg {
+      transform: scale(1);
     }
 
-    .cursor-glow {
-      position: fixed;
-      width: 280px;
-      height: 280px;
+    .hero-overlay {
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(to top, rgba(6, 16, 12, 0.92) 0%, rgba(6, 16, 12, 0.55) 35%, rgba(6, 16, 12, 0.25) 60%, transparent 100%),
+        linear-gradient(to right, rgba(6, 16, 12, 0.4) 0%, transparent 40%);
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      max-width: 720px;
+      width: 100%;
+      text-align: left;
+    }
+
+    .eyebrow {
+      display: inline-block;
+      font-size: 0.78rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 18px;
+      opacity: 0;
+      transform: translateY(12px);
+      transition: all 0.8s ease 1.4s;
+    }
+
+    .page.visible .eyebrow {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    h1 {
+      font-size: clamp(2.6rem, 6vw, 4.2rem);
+      font-weight: 600;
+      line-height: 1.12;
+      letter-spacing: -0.02em;
+      margin-bottom: 20px;
+      opacity: 0;
+      transform: translateY(18px);
+      transition: all 0.9s ease 1.55s;
+    }
+
+    .page.visible h1 {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .hero-lead {
+      font-size: 1.15rem;
+      color: var(--muted);
+      max-width: 480px;
+      margin-bottom: 36px;
+      opacity: 0;
+      transform: translateY(14px);
+      transition: all 0.8s ease 1.7s;
+    }
+
+    .page.visible .hero-lead {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .hero-meta {
+      display: flex;
+      gap: 28px;
+      flex-wrap: wrap;
+      font-size: 0.85rem;
+      color: var(--muted);
+      opacity: 0;
+      transition: opacity 0.8s ease 1.9s;
+    }
+
+    .page.visible .hero-meta {
+      opacity: 1;
+    }
+
+    .hero-meta span {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .dot {
+      width: 6px;
+      height: 6px;
       border-radius: 50%;
-      background: radial-gradient(circle, rgba(124, 156, 255, 0.08) 0%, transparent 70%);
-      pointer-events: none;
-      z-index: -1;
-      transform: translate(-50%, -50%);
+      background: var(--accent);
     }
 
     .container {
-      max-width: 1100px;
+      max-width: 980px;
       margin: 0 auto;
-      padding: 80px 24px 100px;
+      padding: 0 24px 100px;
     }
 
-    /* Hero */
-    .hero {
-      display: grid;
-      grid-template-columns: 1.15fr 0.85fr;
-      gap: 48px;
-      align-items: start;
-      margin-bottom: 100px;
-    }
-
-    @media (max-width: 800px) {
-      .hero { grid-template-columns: 1fr; }
+    section {
+      margin-top: 90px;
     }
 
     .section-label {
-      font-size: 0.75rem;
-      letter-spacing: 0.12em;
+      font-size: 0.72rem;
+      letter-spacing: 0.16em;
       text-transform: uppercase;
-      color: var(--muted);
-      margin-bottom: 16px;
+      color: var(--accent);
+      margin-bottom: 14px;
     }
 
-    .hero h1 {
-      font-size: clamp(2.4rem, 5vw, 3.5rem);
+    h2 {
+      font-size: clamp(1.6rem, 3.5vw, 2.1rem);
       font-weight: 600;
-      letter-spacing: -0.03em;
-      line-height: 1.15;
-      margin-bottom: 20px;
+      margin-bottom: 16px;
+      letter-spacing: -0.01em;
     }
 
-    .hero h1 span {
-      display: inline-block;
-      transition: transform 0.25s ease, color 0.25s ease, text-shadow 0.25s ease;
-      cursor: default;
-    }
-
-    .hero h1 span:hover {
-      transform: translateY(-6px) scale(1.05);
-      color: var(--accent);
-      text-shadow: 0 0 18px rgba(124, 156, 255, 0.5);
-    }
-
-    .hero p {
-      font-size: 1.1rem;
+    .section-intro {
       color: var(--muted);
-      max-width: 480px;
-      margin-bottom: 28px;
+      max-width: 540px;
+      margin-bottom: 36px;
     }
 
-    .link {
-      position: relative;
-      color: var(--accent);
-      text-decoration: none;
-      font-weight: 500;
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 20px;
     }
 
-    .link::after {
-      content: "";
-      position: absolute;
-      left: 0;
-      bottom: -2px;
-      width: 100%;
-      height: 1.5px;
-      background: var(--accent);
-      transform: scaleX(0);
-      transform-origin: left;
-      transition: transform 0.35s ease;
-    }
-
-    .link:hover::after { transform: scaleX(1); }
-
-    .pills {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-top: 32px;
-    }
-
-    .pill {
-      padding: 8px 16px;
-      border-radius: 999px;
-      background: var(--accent-soft);
-      border: 1px solid rgba(124, 156, 255, 0.25);
-      font-size: 0.85rem;
-      color: var(--accent);
-      transition: transform 0.2s ease, background 0.2s ease;
-    }
-
-    .pill:hover {
-      transform: translateY(-3px);
-      background: rgba(124, 156, 255, 0.25);
-    }
-
-    /* Cards */
     .card {
       background: var(--glass);
       border: 1px solid var(--glass-border);
-      border-radius: 18px;
-      padding: 26px;
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      box-shadow: var(--card-shadow);
-      transition: transform 0.15s ease;
-      transform-style: preserve-3d;
-      position: relative;
+      border-radius: 16px;
+      padding: 28px 24px;
+      backdrop-filter: blur(12px);
+      transition: transform 0.35s ease, border-color 0.35s ease, background 0.35s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(126, 184, 162, 0.35);
+      background: rgba(255, 255, 255, 0.07);
     }
 
     .card h3 {
-      font-size: 1.1rem;
-      margin-bottom: 8px;
+      font-size: 1.05rem;
+      margin-bottom: 10px;
       font-weight: 600;
     }
 
     .card p {
+      font-size: 0.92rem;
       color: var(--muted);
-      font-size: 0.95rem;
     }
 
-    .right-column {
-      display: flex;
-      flex-direction: column;
-      gap: 20px;
-    }
-
-    /* How badge */
-    .how {
-      position: absolute;
-      top: 12px;
-      right: 12px;
-      width: 26px;
-      height: 26px;
-      border-radius: 50%;
-      background: rgba(124, 156, 255, 0.15);
-      border: 1px solid rgba(124, 156, 255, 0.3);
-      color: var(--accent);
-      font-size: 0.75rem;
-      font-weight: 600;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: help;
-      z-index: 5;
-    }
-
-    .how-tooltip {
-      position: absolute;
-      top: 36px;
-      right: 0;
-      width: 240px;
-      background: #161a24;
+    .build {
+      background: linear-gradient(160deg, rgba(126, 184, 162, 0.08), transparent 60%);
       border: 1px solid var(--glass-border);
-      border-radius: 12px;
-      padding: 12px 14px;
-      font-size: 0.8rem;
-      color: var(--muted);
-      line-height: 1.45;
-      opacity: 0;
-      visibility: hidden;
-      transform: translateY(6px);
-      transition: all 0.2s ease;
-      pointer-events: none;
-      box-shadow: 0 12px 30px rgba(0,0,0,0.4);
+      border-radius: 20px;
+      padding: 40px 32px;
     }
 
-    .how:hover .how-tooltip {
-      opacity: 1;
-      visibility: visible;
-      transform: translateY(0);
-    }
-
-    /* Reveal */
-    .reveal {
-      opacity: 0;
-      transform: translateY(28px);
-      transition: opacity 0.7s ease, transform 0.7s ease;
-    }
-
-    .reveal.visible {
-      opacity: 1;
-      transform: translateY(0);
-    }
-
-    /* ========== BUILD YOUR OWN SECTION ========== */
-    .build-section {
-      margin-top: 40px;
-      padding-top: 80px;
+    .guide-block {
+      margin-top: 28px;
+      padding-top: 24px;
       border-top: 1px solid var(--glass-border);
     }
 
-    .build-section h2 {
-      font-size: clamp(1.8rem, 4vw, 2.4rem);
-      font-weight: 600;
-      letter-spacing: -0.02em;
-      margin-bottom: 12px;
-    }
-
-    .build-intro {
-      color: var(--muted);
-      max-width: 640px;
-      margin-bottom: 48px;
+    .guide-block h3 {
       font-size: 1.05rem;
+      margin-bottom: 10px;
     }
 
-    .guide-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 28px;
-      margin-bottom: 56px;
-    }
-
-    @media (max-width: 800px) {
-      .guide-grid { grid-template-columns: 1fr; }
-    }
-
-    .guide-card {
-      background: var(--glass);
-      border: 1px solid var(--glass-border);
-      border-radius: 18px;
-      padding: 32px;
-      backdrop-filter: blur(12px);
-    }
-
-    .guide-card h3 {
-      font-size: 1.25rem;
-      margin-bottom: 18px;
-      color: var(--accent);
-    }
-
-    .guide-card p,
-    .guide-card li {
+    .guide-block p, .guide-block li {
       color: var(--muted);
       font-size: 0.95rem;
-      margin-bottom: 12px;
     }
 
-    .guide-card ul {
-      padding-left: 18px;
-      margin-bottom: 16px;
+    .guide-block ul {
+      margin: 12px 0 0 18px;
     }
 
-    .guide-card li {
-      margin-bottom: 8px;
-    }
-
-    .guide-card strong {
-      color: var(--text);
-      font-weight: 500;
-    }
-
-    /* Prompt history */
-    .prompt-history {
-      background: rgba(0,0,0,0.25);
-      border: 1px solid var(--glass-border);
-      border-radius: 18px;
-      padding: 32px;
-    }
-
-    .prompt-history h3 {
-      font-size: 1.2rem;
-      margin-bottom: 8px;
-    }
-
-    .prompt-note {
-      color: var(--muted);
-      font-size: 0.9rem;
-      margin-bottom: 28px;
-      font-style: italic;
-    }
-
-    .prompt-item {
-      margin-bottom: 22px;
-      padding-bottom: 22px;
-      border-bottom: 1px solid var(--glass-border);
-    }
-
-    .prompt-item:last-child {
-      margin-bottom: 0;
-      padding-bottom: 0;
-      border-bottom: none;
-    }
-
-    .prompt-label {
-      font-size: 0.75rem;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--accent);
+    .guide-block li {
       margin-bottom: 6px;
     }
 
-    .prompt-text {
+    .prompt-list {
+      margin-top: 20px;
+      font-size: 0.88rem;
       color: var(--muted);
-      font-size: 0.95rem;
-      line-height: 1.55;
+    }
+
+    .prompt-list li {
+      margin-bottom: 8px;
+      padding-left: 4px;
     }
 
     footer {
-      margin-top: 80px;
-      padding-top: 28px;
-      border-top: 1px solid var(--glass-border);
+      text-align: center;
+      padding: 60px 24px 40px;
       color: var(--muted);
-      font-size: 0.9rem;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 12px;
+      font-size: 0.85rem;
     }
 
-    .signature {
-      font-style: italic;
+    footer .sig {
+      margin-top: 8px;
       opacity: 0.7;
+    }
+
+    .effect-note {
+      position: absolute;
+      bottom: 24px;
+      right: 24px;
+      background: rgba(6, 16, 12, 0.75);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--glass-border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 0.78rem;
+      color: var(--muted);
+      max-width: 220px;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    .hero:hover .effect-note {
+      opacity: 1;
+    }
+
+    @media (max-width: 600px) {
+      .hero { padding-bottom: 56px; }
+      .build { padding: 28px 20px; }
+      .effect-note { display: none; }
     }
   </style>
 </head>
 <body>
-  <div class="bg-gradient"></div>
-  <div class="particles" id="particles"></div>
-  <div class="cursor-glow" id="cursorGlow"></div>
 
-  <div class="container">
+  <!-- Clip-path reveal mask -->
+  <div class="reveal-mask" id="revealMask"></div>
 
-    <!-- ========== HERO ========== -->
-    <div class="hero">
-      <div class="reveal">
-        <div class="section-label">Personal page · Living demo</div>
-        <h1 id="title">Creative Space</h1>
-        <p>
-          A quiet place for ideas, experiments, and the things I’m currently exploring.
-          Built entirely with basic front-end techniques so every effect can be understood and recreated.
+  <div class="page" id="page">
+    <!-- Hero -->
+    <section class="hero" id="hero">
+      <div class="hero-bg"></div>
+      <div class="hero-overlay"></div>
+
+      <div class="hero-content">
+        <div class="eyebrow">Pacific Northwest · Living page</div>
+        <h1>Still water.<br>High country.</h1>
+        <p class="hero-lead">
+          A simple personal page that starts with a real mountain lake and opens with a clean clip-path reveal.
         </p>
-        <a href="#build" class="link">See how this was made →</a>
-
-        <div class="pills">
-          <div class="pill">Design systems</div>
-          <div class="pill">Quiet interfaces</div>
-          <div class="pill">Learning in public</div>
-          <div class="pill">Creative coding</div>
+        <div class="hero-meta">
+          <span><span class="dot"></span> Mount Shuksan reflection</span>
+          <span><span class="dot"></span> Real photograph</span>
+          <span><span class="dot"></span> Clip-path reveal</span>
         </div>
       </div>
 
-      <div class="right-column">
-        <div class="card magnetic reveal" data-tilt>
-          <div class="how">?
-            <div class="how-tooltip">
-              <strong>Glass + 3D tilt</strong><br>
-              CSS backdrop-filter for the frosted look. Light JS tracks the mouse and applies rotateX/Y.
-            </div>
-          </div>
-          <h3>Glass Card</h3>
-          <p>Frosted surface with soft depth. Move your mouse to feel the gentle tilt.</p>
-        </div>
-
-        <div class="card magnetic reveal" data-tilt>
-          <div class="how">?
-            <div class="how-tooltip">
-              <strong>Magnetic response</strong><br>
-              Elements lean slightly toward the cursor using simple distance math and CSS transform.
-            </div>
-          </div>
-          <h3>Magnetic Interaction</h3>
-          <p>Cards gently respond to the pointer. Kept subtle on purpose.</p>
-        </div>
-
-        <div class="card magnetic reveal" data-tilt>
-          <div class="how">?
-            <div class="how-tooltip">
-              <strong>Living letters</strong><br>
-              Each letter is wrapped so CSS can lift and glow it on hover.
-            </div>
-          </div>
-          <h3>Living Typography</h3>
-          <p>Hover the big title. Individual letters react.</p>
-        </div>
-      </div>
-    </div>
-
-    <!-- ========== BUILD YOUR OWN ========== -->
-    <section class="build-section" id="build">
-      <div class="reveal">
-        <div class="section-label">Transparency</div>
-        <h2>Build Your Own</h2>
-        <p class="build-intro">
-          This page was made with an AI assistant. The guides below show how a student can create something similar, and how a teacher or parent can support the process. The prompt history is kept honest and will be updated whenever this page changes in a meaningful way.
-        </p>
-      </div>
-
-      <div class="guide-grid">
-        <!-- Student Guide -->
-        <div class="guide-card reveal">
-          <h3>Student Guide</h3>
-          <p><strong>You don’t need to know how to code.</strong> You just need to be able to describe what you want and ask questions when something is unclear.</p>
-          
-          <p><strong>What we’re going to do together:</strong></p>
-          <ul>
-            <li>Make a simple page that lives on the internet</li>
-            <li>Make it look like it belongs to you</li>
-            <li>Understand what each change actually does</li>
-          </ul>
-
-          <p><strong>How it works:</strong></p>
-          <ul>
-            <li>You talk to the AI in normal language</li>
-            <li>The AI builds the page and explains what it just did</li>
-            <li>You look at the result and say what you want next</li>
-            <li>We keep going in small steps</li>
-          </ul>
-
-          <p><strong>First real goal:</strong> Get a blank page online that you can open on any phone or computer. After that we make it personal.</p>
-
-          <p><strong>Important:</strong> If something feels confusing, say so. The point is not speed — the point is that you understand what is happening.</p>
-        </div>
-
-        <!-- Teacher Guide -->
-        <div class="guide-card reveal">
-          <h3>Teacher / Parent Guide</h3>
-          <p><strong>Core idea:</strong> The AI does the technical work. The student does the thinking and the deciding.</p>
-
-          <p><strong>What to protect:</strong></p>
-          <ul>
-            <li>The student should always be able to explain, in their own words, what the page currently does</li>
-            <li>Changes should stay small enough that the student can notice and describe the difference</li>
-            <li>Ownership comes from personalization, not from writing the code by hand</li>
-          </ul>
-
-          <p><strong>Good questions to ask the student:</strong></p>
-          <ul>
-            <li>“What just changed?”</li>
-            <li>“Why do you think it looks like that now?”</li>
-            <li>“What would you like to try next?”</li>
-          </ul>
-
-          <p><strong>What to avoid:</strong> Letting the AI finish everything in one go while the student only watches. The conversation itself is the learning.</p>
-
-          <p><strong>Technical path used here:</strong> A free public page on GitHub. No paid services required.</p>
-        </div>
-      </div>
-
-      <!-- Prompt History -->
-      <div class="prompt-history reveal">
-        <h3>How this version was made</h3>
-        <p class="prompt-note">
-          These are the key requests that shaped the current page. Minor wording changes and polish steps are left out. This list will be updated when the page changes in a meaningful way.
-        </p>
-
-        <div class="prompt-item">
-          <div class="prompt-label">Starting point</div>
-          <div class="prompt-text">
-            Create a simple personal page. Keep the first goal very small: a blank page that can be put on the internet. The AI should build it while explaining what is happening in plain language. Later the student can make it personal.
-          </div>
-        </div>
-
-        <div class="prompt-item">
-          <div class="prompt-label">Hosting choice</div>
-          <div class="prompt-text">
-            Prefer GitHub Pages as the free way to put the page online. Keep the explanation simple — no technical jargon about how hosting works.
-          </div>
-        </div>
-
-        <div class="prompt-item">
-          <div class="prompt-label">Design direction</div>
-          <div class="prompt-text">
-            Make the page look cool, professional, and creative. Add interesting visual effects that show what is possible with basic AI help. Nothing needs to be functional — the goal is visual and interactive craft. Every special effect should have a hover explanation so someone can understand how it was made.
-          </div>
-        </div>
-
-        <div class="prompt-item">
-          <div class="prompt-label">Effects requested</div>
-          <div class="prompt-text">
-            Soft animated background, floating particles, glass-style cards, 3D tilt on mouse movement, subtle magnetic response, letters that react on hover, growing underlines, and scroll reveals. Keep everything refined rather than flashy.
-          </div>
-        </div>
-
-        <div class="prompt-item">
-          <div class="prompt-label">Guides + transparency</div>
-          <div class="prompt-text">
-            Add a “Build Your Own” section that contains a Student Guide and a Teacher/Parent Guide written in plain language. Also include an honest, abbreviated list of the prompts that led to this version of the page. Keep that list accurate as the page continues to change.
-          </div>
-        </div>
+      <div class="effect-note">
+        Hover tip: This opening uses a CSS clip-path that expands from a thin vertical slit to the full screen.
       </div>
     </section>
 
-    <footer class="reveal">
+    <div class="container">
+      <section>
+        <div class="section-label">About</div>
+        <h2>A quiet place to start</h2>
+        <p class="section-intro">
+          This page is a working demonstration. It shows how a real landscape photograph and one carefully chosen motion can feel intentional instead of decorative.
+        </p>
+
+        <div class="grid">
+          <div class="card">
+            <h3>Real scene</h3>
+            <p>The background is a photograph of Mount Shuksan reflected in Picture Lake, North Cascades, Washington. No generated imagery.</p>
+          </div>
+          <div class="card">
+            <h3>Clip-path reveal</h3>
+            <p>On load the page is hidden behind a narrow vertical mask. The mask expands outward, revealing the landscape and content together.</p>
+          </div>
+          <div class="card">
+            <h3>Kept light</h3>
+            <p>One HTML file, pure CSS for the reveal, no heavy libraries. Easy to inspect, change, or hand to a student.</p>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <div class="build">
+          <div class="section-label">Build Your Own</div>
+          <h2>How this page was made</h2>
+          <p class="section-intro" style="margin-bottom: 0;">
+            The goal is small and clear: a blank page → a little personality → a live link → keep improving it. Most of the work is done by asking an AI assistant in plain language.
+          </p>
+
+          <div class="guide-block">
+            <h3>Student Guide</h3>
+            <p>Talk to the assistant like this:</p>
+            <ul>
+              <li>“Make me a simple page with a real Pacific Northwest mountain lake photo.”</li>
+              <li>“Open the page with a clip-path reveal that starts as a thin line and expands.”</li>
+              <li>“Keep the colors quiet — deep greens and soft mist.”</li>
+              <li>“Add a short section that explains how the page was built.”</li>
+            </ul>
+            <p style="margin-top: 14px;">You do not need to know the technical terms. Describe the feeling and the assistant handles the details. After it is live, change anything by saying what you want differently.</p>
+          </div>
+
+          <div class="guide-block">
+            <h3>Teacher / Parent Guide</h3>
+            <p>Principles this flow is meant to teach:</p>
+            <ul>
+              <li>Start tiny. A blank page that actually works is more valuable than a complicated unfinished idea.</li>
+              <li>Ownership comes from personalization. Even a single real photo or a short sentence makes it theirs.</li>
+              <li>Publishing is a separate, concrete step. Seeing the page on the public internet is the moment it becomes real.</li>
+              <li>Understanding can follow action. The student sees the result first, then asks how pieces work.</li>
+              <li>Iteration is normal and fast when the AI is doing the heavy lifting. The student’s job is to notice and direct.</li>
+            </ul>
+          </div>
+
+          <div class="guide-block">
+            <h3>Prompt history (abbreviated, kept current)</h3>
+            <ol class="prompt-list">
+              <li>Create a simple personal website with student and teacher guides focused on understanding, not just automation.</li>
+              <li>Simplify: smallest goal is a blank page, then let others reach it, then iterate. AI builds; student directs.</li>
+              <li>Prefer GitHub Pages. Phrase the student guide in the assistant’s voice.</li>
+              <li>Stand up a real test page in a new public repo and enable Pages.</li>
+              <li>Make the page cool and professional with hover explanations for each effect.</li>
+              <li>Add a Build Your Own section containing the guides and an accurate, abbreviated prompt history.</li>
+              <li>Implement a clip-path reveal using a real Pacific Northwest mountain + forest + water photograph (no generated images).</li>
+            </ol>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <footer>
       <div>Living demo · Updated as the page evolves</div>
-      <div class="signature">— built with AI assistance</div>
+      <div class="sig">— built with AI assistance · real landscape photograph</div>
     </footer>
   </div>
 
   <script>
-    // Particles
-    const particleContainer = document.getElementById('particles');
-    for (let i = 0; i < 28; i++) {
-      const p = document.createElement('div');
-      p.className = 'particle';
-      p.style.left = Math.random() * 100 + '%';
-      p.style.animationDuration = (12 + Math.random() * 18) + 's';
-      p.style.animationDelay = (Math.random() * 12) + 's';
-      p.style.width = p.style.height = (1.5 + Math.random() * 2.5) + 'px';
-      particleContainer.appendChild(p);
-    }
+    const mask = document.getElementById('revealMask');
+    const page = document.getElementById('page');
+    const hero = document.getElementById('hero');
 
-    // Cursor glow
-    const glow = document.getElementById('cursorGlow');
-    document.addEventListener('mousemove', (e) => {
-      glow.style.left = e.clientX + 'px';
-      glow.style.top = e.clientY + 'px';
+    requestAnimationFrame(() => {
+      setTimeout(() => {
+        mask.classList.add('opened');
+        page.classList.add('visible');
+        hero.classList.add('loaded');
+      }, 380);
     });
 
-    // Split title into letters
-    const title = document.getElementById('title');
-    const text = title.textContent;
-    title.textContent = '';
-    [...text].forEach((char) => {
-      const span = document.createElement('span');
-      span.textContent = char === ' ' ? '\u00A0' : char;
-      title.appendChild(span);
-    });
-
-    title.style.opacity = '0';
-    setTimeout(() => {
-      title.style.transition = 'opacity 1.2s ease';
-      title.style.opacity = '1';
-    }, 200);
-
-    // 3D tilt
-    document.querySelectorAll('[data-tilt]').forEach(card => {
-      card.addEventListener('mousemove', (e) => {
-        const rect = card.getBoundingClientRect();
-        const x = e.clientX - rect.left;
-        const y = e.clientY - rect.top;
-        const midX = rect.width / 2;
-        const midY = rect.height / 2;
-        const rotateX = ((y - midY) / midY) * -6;
-        const rotateY = ((x - midX) / midX) * 6;
-        card.style.transform = `perspective(800px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.02, 1.02, 1.02)`;
-      });
-      card.addEventListener('mouseleave', () => {
-        card.style.transform = 'perspective(800px) rotateX(0) rotateY(0) scale3d(1, 1, 1)';
-      });
-    });
-
-    // Scroll reveal
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('visible');
-        }
-      });
-    }, { threshold: 0.1 });
-
-    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+    mask.addEventListener('transitionend', () => {
+      mask.style.display = 'none';
+    }, { once: true });
   </script>
 </body>
 </html>
