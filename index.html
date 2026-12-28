@@ -10,325 +10,78 @@
       --mist: #d4e0d9;
       --fog: #8fa399;
       --moss: #7a9e7e;
-      --spray: rgba(200, 230, 220, 0.15);
     }
-
     * { margin: 0; padding: 0; box-sizing: border-box; }
-
-    html, body {
-      height: 100%;
-      background: var(--ink);
-      color: #eef4f0;
-      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
-      overflow-x: hidden;
-    }
-
-    .stage {
-      position: relative;
-      width: 100%;
-      height: 100vh;
-      overflow: hidden;
-    }
-
+    html, body { height: 100%; background: var(--ink); color: #eef4f0; font-family: "Segoe UI", system-ui, sans-serif; overflow-x: hidden; }
+    .stage { position: relative; width: 100%; height: 100vh; overflow: hidden; }
     .landscape {
-      position: absolute;
-      inset: -8%;
+      position: absolute; inset: -6%;
       background:
-        linear-gradient(to top, rgba(5,10,8,0.92) 0%, rgba(5,10,8,0.4) 32%, transparent 58%),
-        linear-gradient(to right, rgba(5,10,8,0.35) 0%, transparent 40%),
-        url("https://images.pexels.com/photos/30978220/pexels-photo-30978220.jpeg?auto=compress&cs=tinysrgb&w=2400") center 35% / cover no-repeat;
-      will-change: transform, clip-path;
-      clip-path: circle(0% at 50% 48%);
-      transform: scale(1.18);
-      transition:
-        clip-path 2.6s cubic-bezier(0.65, 0, 0.35, 1),
-        transform 18s cubic-bezier(0.22, 0.61, 0.36, 1);
+        linear-gradient(to top, rgba(5,10,8,0.9) 0%, rgba(5,10,8,0.35) 30%, transparent 55%),
+        url("https://images.pexels.com/photos/30978220/pexels-photo-30978220.jpeg?auto=compress&cs=tinysrgb&w=2400") center 38% / cover no-repeat;
+      clip-path: circle(0% at 50% 45%);
+      transform: scale(1.15);
+      transition: clip-path 2.4s cubic-bezier(0.65,0,0.35,1), transform 16s ease;
     }
-
-    .landscape.open {
-      clip-path: circle(160% at 50% 48%);
-      transform: scale(1.05);
-    }
-
-    .landscape.live {
-      animation: drift 28s ease-in-out infinite alternate;
-    }
-
-    @keyframes drift {
-      0%   { transform: scale(1.05) translate(0, 0); }
-      100% { transform: scale(1.12) translate(-1.2%, 0.8%); }
-    }
-
-    .mist {
-      position: absolute;
-      inset: 0;
-      background:
-        radial-gradient(ellipse 90% 50% at 50% 70%, rgba(180, 210, 200, 0.12) 0%, transparent 55%),
-        radial-gradient(ellipse 60% 40% at 70% 40%, rgba(160, 200, 190, 0.08) 0%, transparent 50%);
-      opacity: 0;
-      transition: opacity 2.5s ease 1.2s;
-      pointer-events: none;
-      mix-blend-mode: screen;
-    }
-
-    .landscape.open ~ .mist {
-      opacity: 1;
-    }
-
-    .spray {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      overflow: hidden;
-      opacity: 0;
-      transition: opacity 2s ease 1.8s;
-    }
-
-    .landscape.open ~ .spray {
-      opacity: 1;
-    }
-
-    .particle {
-      position: absolute;
-      width: 3px;
-      height: 3px;
-      background: rgba(220, 240, 230, 0.45);
-      border-radius: 50%;
-      filter: blur(1px);
-      animation: rise linear infinite;
-    }
-
-    @keyframes rise {
-      0%   { transform: translateY(110vh) scale(0.4); opacity: 0; }
-      15%  { opacity: 0.6; }
-      85%  { opacity: 0.3; }
-      100% { transform: translateY(-10vh) scale(1.1); opacity: 0; }
-    }
-
-    .vignette {
-      position: absolute;
-      inset: 0;
-      background: radial-gradient(ellipse 75% 65% at 50% 45%, transparent 25%, rgba(5,10,8,0.65) 100%);
-      pointer-events: none;
-      opacity: 0;
-      transition: opacity 2s ease 1s;
-    }
-
-    .landscape.open ~ .vignette {
-      opacity: 1;
-    }
-
-    .content {
-      position: relative;
-      z-index: 5;
-      height: 100%;
-      display: flex;
-      flex-direction: column;
-      justify-content: flex-end;
-      padding: 0 7vw 11vh;
-      opacity: 0;
-      transform: translateY(32px);
-      transition: opacity 1.4s ease 1.9s, transform 1.4s ease 1.9s;
-    }
-
-    .content.show {
-      opacity: 1;
-      transform: translateY(0);
-    }
-
-    .eyebrow {
-      font-size: 0.7rem;
-      letter-spacing: 0.24em;
-      text-transform: uppercase;
-      color: var(--moss);
-      margin-bottom: 16px;
-    }
-
-    h1 {
-      font-size: clamp(2.9rem, 7.5vw, 5.2rem);
-      font-weight: 500;
-      line-height: 1.02;
-      letter-spacing: -0.035em;
-      max-width: 12ch;
-      margin-bottom: 20px;
-      text-shadow: 0 2px 40px rgba(0,0,0,0.4);
-    }
-
-    .lead {
-      font-size: 1.12rem;
-      color: var(--mist);
-      max-width: 34ch;
-      line-height: 1.55;
-      margin-bottom: 36px;
-      text-shadow: 0 1px 20px rgba(0,0,0,0.35);
-    }
-
-    .meta {
-      display: flex;
-      gap: 28px;
-      flex-wrap: wrap;
-      font-size: 0.8rem;
-      color: var(--fog);
-    }
-
-    .meta span {
-      display: flex;
-      align-items: center;
-      gap: 9px;
-    }
-
-    .meta span::before {
-      content: "";
-      width: 5px;
-      height: 5px;
-      border-radius: 50%;
-      background: var(--moss);
-      box-shadow: 0 0 8px rgba(122, 158, 126, 0.6);
-    }
-
-    .below {
-      background: var(--ink);
-      padding: 90px 7vw 70px;
-    }
-
+    .landscape.open { clip-path: circle(155% at 50% 45%); transform: scale(1.03); }
+    .landscape.live { animation: drift 26s ease-in-out infinite alternate; }
+    @keyframes drift { 0% { transform: scale(1.03) translate(0,0); } 100% { transform: scale(1.1) translate(-1%,0.6%); } }
+    canvas#particles { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 3; opacity: 0; transition: opacity 1.5s ease 1.6s; }
+    .landscape.open ~ canvas#particles { opacity: 1; }
+    .content { position: relative; z-index: 5; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; padding: 0 7vw 11vh; opacity: 0; transform: translateY(28px); transition: opacity 1.3s ease 1.8s, transform 1.3s ease 1.8s; }
+    .content.show { opacity: 1; transform: translateY(0); }
+    .eyebrow { font-size: 0.7rem; letter-spacing: 0.22em; text-transform: uppercase; color: var(--moss); margin-bottom: 14px; }
+    h1 { font-size: clamp(2.8rem, 7vw, 5rem); font-weight: 500; line-height: 1.02; letter-spacing: -0.03em; max-width: 12ch; margin-bottom: 18px; text-shadow: 0 2px 30px rgba(0,0,0,0.45); }
+    .lead { font-size: 1.1rem; color: var(--mist); max-width: 36ch; line-height: 1.55; margin-bottom: 32px; text-shadow: 0 1px 16px rgba(0,0,0,0.35); }
+    .meta { display: flex; gap: 24px; flex-wrap: wrap; font-size: 0.8rem; color: var(--fog); }
+    .meta span { display: flex; align-items: center; gap: 8px; }
+    .meta span::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--moss); }
+    .below { background: var(--ink); padding: 80px 7vw 60px; }
     .below-inner { max-width: 680px; }
-
-    .label {
-      font-size: 0.68rem;
-      letter-spacing: 0.2em;
-      text-transform: uppercase;
-      color: var(--moss);
-      margin-bottom: 12px;
-    }
-
-    .below h2 {
-      font-size: clamp(1.55rem, 3.2vw, 1.95rem);
-      font-weight: 500;
-      margin-bottom: 14px;
-      letter-spacing: -0.02em;
-    }
-
-    .below p {
-      color: var(--fog);
-      font-size: 1.02rem;
-      line-height: 1.65;
-      margin-bottom: 18px;
-    }
-
-    .cards {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-      gap: 14px;
-      margin-top: 40px;
-    }
-
-    .card {
-      border: 1px solid rgba(255,255,255,0.07);
-      border-radius: 14px;
-      padding: 20px 18px;
-      background: rgba(255,255,255,0.025);
-    }
-
-    .card h3 {
-      font-size: 0.92rem;
-      font-weight: 500;
-      margin-bottom: 7px;
-    }
-
-    .card p {
-      font-size: 0.86rem;
-      color: var(--fog);
-      margin: 0;
-      line-height: 1.5;
-    }
-
-    .build {
-      margin-top: 70px;
-      padding-top: 50px;
-      border-top: 1px solid rgba(255,255,255,0.07);
-    }
-
-    .build h3 {
-      font-size: 1.1rem;
-      font-weight: 500;
-      margin: 26px 0 10px;
-    }
-
-    .build ul, .build ol {
-      margin: 10px 0 0 18px;
-      color: var(--fog);
-      font-size: 0.93rem;
-    }
-
+    .label { font-size: 0.68rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--moss); margin-bottom: 12px; }
+    .below h2 { font-size: clamp(1.5rem, 3vw, 1.9rem); font-weight: 500; margin-bottom: 14px; }
+    .below p { color: var(--fog); font-size: 1.02rem; line-height: 1.65; margin-bottom: 16px; }
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; margin-top: 36px; }
+    .card { border: 1px solid rgba(255,255,255,0.07); border-radius: 12px; padding: 18px 16px; background: rgba(255,255,255,0.025); }
+    .card h3 { font-size: 0.92rem; font-weight: 500; margin-bottom: 6px; }
+    .card p { font-size: 0.85rem; color: var(--fog); margin: 0; line-height: 1.5; }
+    .build { margin-top: 60px; padding-top: 44px; border-top: 1px solid rgba(255,255,255,0.07); }
+    .build h3 { font-size: 1.08rem; font-weight: 500; margin: 22px 0 10px; }
+    .build ul, .build ol { margin: 8px 0 0 18px; color: var(--fog); font-size: 0.93rem; }
     .build li { margin-bottom: 6px; line-height: 1.5; }
-
-    footer {
-      text-align: center;
-      padding: 40px 24px 36px;
-      color: var(--fog);
-      font-size: 0.8rem;
-      opacity: 0.65;
-    }
-
-    @media (max-width: 600px) {
-      .content { padding: 0 6vw 9vh; }
-      .below { padding: 60px 6vw 50px; }
-      .meta { gap: 16px; }
-    }
+    footer { text-align: center; padding: 36px 24px; color: var(--fog); font-size: 0.8rem; opacity: 0.65; }
+    @media (max-width: 600px) { .content { padding: 0 6vw 9vh; } .below { padding: 56px 6vw 48px; } }
   </style>
 </head>
 <body>
-
   <div class="stage">
     <div class="landscape" id="landscape"></div>
-    <div class="mist"></div>
-    <div class="spray" id="spray"></div>
-    <div class="vignette"></div>
-
+    <canvas id="particles"></canvas>
     <div class="content" id="content">
       <div class="eyebrow">Snoqualmie Falls · Washington</div>
       <h1>The river<br>keeps falling.</h1>
-      <p class="lead">
-        A real photograph of Snoqualmie Falls. The page opens with an expanding circle, then the landscape slowly drifts — like standing at the overlook.
-      </p>
+      <p class="lead">A real photograph of Snoqualmie Falls. The page opens with an expanding circle, then a canvas particle field of rising mist reacts to your pointer or finger.</p>
       <div class="meta">
         <span>Real location</span>
-        <span>Expanding reveal</span>
-        <span>Subtle continuous motion</span>
+        <span>Canvas particle system</span>
+        <span>Touch and mouse reactive</span>
       </div>
     </div>
   </div>
-
   <div class="below">
     <div class="below-inner">
       <div class="label">About this page</div>
       <h2>Water in motion.</h2>
-      <p>
-        The photograph is of Snoqualmie Falls, a short drive from Seattle. The opening uses a CSS clip-path circle that grows from the center. After it opens, a slow drift keeps the image from feeling frozen, and light spray particles rise like mist from the plunge pool.
-      </p>
-
+      <p>The background is a real photograph of Snoqualmie Falls. On top of it runs a canvas-based particle system — hundreds of points with individual velocity and life. They rise on their own. Moving a mouse or finger nearby gently pushes them.</p>
       <div class="cards">
-        <div class="card">
-          <h3>The reveal</h3>
-          <p>Circle expands from the middle of the frame until the full landscape is visible.</p>
-        </div>
-        <div class="card">
-          <h3>The drift</h3>
-          <p>After the reveal, the image continues a very slow zoom and shift so it feels alive.</p>
-        </div>
-        <div class="card">
-          <h3>The spray</h3>
-          <p>Light particles rise continuously — a simple stand-in for the real mist at the falls.</p>
-        </div>
+        <div class="card"><h3>The reveal</h3><p>Circle expands from the center until the full landscape is visible.</p></div>
+        <div class="card"><h3>The particles</h3><p>Canvas particles rise like mist. They move without input and respond to mouse or touch.</p></div>
+        <div class="card"><h3>Why this matters</h3><p>It is the smallest step from CSS animation into real graphics programming that works on phones.</p></div>
       </div>
-
       <div class="build">
         <div class="label">Build Your Own</div>
         <h2>How a page gets made</h2>
-        <p>
-          The goal is simple: make a page that exists on the internet, then make it yours, then keep improving it. The AI does the building. You do the deciding.
-        </p>
-
+        <p>The goal is simple: make a page that exists on the internet, then make it yours, then keep improving it. The AI does the building. You do the deciding.</p>
         <h3>Student Guide</h3>
         <p style="color:var(--fog)">You do not need to know how websites are built. You only need to describe what you want.</p>
         <ul>
@@ -337,8 +90,7 @@
           <li>Look at what it made. Say what you like and what you want different.</li>
           <li>Keep going in small steps until it feels like yours.</li>
         </ul>
-        <p style="color:var(--fog); margin-top:12px">The assistant handles the details. Your job is to notice what is on the screen and decide what happens next. If something is unclear, ask. The point is that you understand what the page is doing, even if you did not write the code.</p>
-
+        <p style="color:var(--fog); margin-top:12px">The assistant handles the details. Your job is to notice what is on the screen and decide what happens next. If something is unclear, ask.</p>
         <h3>Teacher / Parent Guide</h3>
         <p style="color:var(--fog)">The AI does the technical work. The student does the thinking.</p>
         <ul>
@@ -349,51 +101,105 @@
           <li>Keep changes small enough that the student can notice and describe the difference.</li>
           <li>Iteration is normal and fast. The student’s job is to notice and direct.</li>
         </ul>
-        <p style="color:var(--fog); margin-top:12px">Good questions to ask: “What just changed?” “Why do you think it looks like that?” “What would you like to try next?” Avoid letting the AI finish everything in one go while the student only watches.</p>
-
         <h3>Prompt history (kept current)</h3>
         <ol>
-          <li>Create a simple personal page with student and teacher guides focused on understanding, not just automation.</li>
-          <li>Simplify: smallest goal is a blank page that can go online, then iterate. AI builds; student directs.</li>
-          <li>Prefer GitHub Pages. Phrase the student guide in the assistant’s voice.</li>
-          <li>Stand up a real test page in a new public repo.</li>
-          <li>Make the page cool and professional with hover explanations for each effect.</li>
-          <li>Add a Build Your Own section with the guides and an accurate, abbreviated prompt history that stays updated.</li>
-          <li>Implement a clip-path reveal using a real Pacific Northwest mountain + forest + water photograph.</li>
-          <li>Previous reveal felt lackluster. Rebuild with a stronger circular expand and more atmospheric treatment.</li>
-          <li>Switch to a real Snoqualmie Falls photograph with continuous drift and rising mist particles for more visual life.</li>
-          <li>Keep the Student and Teacher guides focused on the general process of building a website. Current-state specifics stay only in this prompt history.</li>
+          <li>Create a simple personal page with student and teacher guides focused on understanding.</li>
+          <li>Smallest goal is a blank page that can go online, then iterate. AI builds; student directs.</li>
+          <li>Prefer GitHub Pages.</li>
+          <li>Stand up a real test page in a public repo.</li>
+          <li>Make the page cool with visual effects and hover explanations.</li>
+          <li>Add a Build Your Own section with guides and an accurate prompt history.</li>
+          <li>Clip-path reveal with a real Pacific Northwest mountain lake photo.</li>
+          <li>Previous reveal felt lackluster. Stronger circular expand.</li>
+          <li>Switch to Snoqualmie Falls photo with continuous drift and CSS mist particles.</li>
+          <li>Keep Student and Teacher guides general; current-state details only in prompt history.</li>
+          <li>Replace CSS particles with a proper canvas particle system that rises on its own and reacts to mouse or touch.</li>
         </ol>
       </div>
     </div>
   </div>
-
-  <footer>
-    Living demo · Snoqualmie Falls, Washington · Real photograph
-  </footer>
-
+  <footer>Living demo · Snoqualmie Falls, Washington · Real photograph + canvas particles</footer>
   <script>
     const landscape = document.getElementById('landscape');
     const content = document.getElementById('content');
-    const spray = document.getElementById('spray');
+    const canvas = document.getElementById('particles');
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+    let pointer = { x: 0, y: 0, active: false };
 
-    for (let i = 0; i < 36; i++) {
-      const p = document.createElement('div');
-      p.className = 'particle';
-      p.style.left = (8 + Math.random() * 84) + '%';
-      p.style.animationDuration = (9 + Math.random() * 14) + 's';
-      p.style.animationDelay = (Math.random() * 10) + 's';
-      p.style.width = p.style.height = (1.5 + Math.random() * 3) + 'px';
-      p.style.opacity = 0.2 + Math.random() * 0.4;
-      spray.appendChild(p);
+    function resize() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
     }
+    window.addEventListener('resize', resize);
+    resize();
+
+    class Particle {
+      constructor() { this.reset(); }
+      reset() {
+        this.x = Math.random() * canvas.width;
+        this.y = canvas.height + Math.random() * 80;
+        this.vx = (Math.random() - 0.5) * 0.5;
+        this.vy = -0.35 - Math.random() * 1.1;
+        this.life = 1;
+        this.decay = 0.0018 + Math.random() * 0.0035;
+        this.size = 1.2 + Math.random() * 2.2;
+      }
+      update() {
+        if (pointer.active) {
+          const dx = this.x - pointer.x;
+          const dy = this.y - pointer.y;
+          const dist = Math.sqrt(dx*dx + dy*dy) || 1;
+          if (dist < 160) {
+            const force = (1 - dist / 160) * 1.4;
+            this.vx += (dx / dist) * force;
+            this.vy += (dy / dist) * force;
+          }
+        }
+        this.x += this.vx;
+        this.y += this.vy;
+        this.life -= this.decay;
+        if (this.life <= 0 || this.y < -30) this.reset();
+      }
+      draw() {
+        ctx.globalAlpha = this.life * 0.55;
+        ctx.fillStyle = '#d4e0d9';
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    for (let i = 0; i < 200; i++) particles.push(new Particle());
+
+    function animate() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      particles.forEach(p => { p.update(); p.draw(); });
+      requestAnimationFrame(animate);
+    }
+    animate();
+
+    function setPointer(x, y) {
+      pointer.x = x;
+      pointer.y = y;
+      pointer.active = true;
+    }
+    function clearPointer() { pointer.active = false; }
+
+    document.addEventListener('mousemove', e => setPointer(e.clientX, e.clientY));
+    document.addEventListener('mouseleave', clearPointer);
+    document.addEventListener('touchmove', e => {
+      if (e.touches.length) setPointer(e.touches[0].clientX, e.touches[0].clientY);
+    }, { passive: true });
+    document.addEventListener('touchend', clearPointer);
+    document.addEventListener('touchcancel', clearPointer);
 
     requestAnimationFrame(() => {
       setTimeout(() => {
         landscape.classList.add('open');
         content.classList.add('show');
-        setTimeout(() => landscape.classList.add('live'), 2700);
-      }, 380);
+        setTimeout(() => landscape.classList.add('live'), 2500);
+      }, 350);
     });
   </script>
 </body>
