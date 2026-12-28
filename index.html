@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Pacific Northwest</title>
+  <title>Snoqualmie Falls · Washington</title>
   <style>
     :root {
-      --ink: #070d0a;
-      --mist: #c8d5ce;
-      --fog: #8a9a90;
-      --pine: #6b9b82;
-      --snow: #eef3ef;
+      --ink: #050a08;
+      --mist: #d4e0d9;
+      --fog: #8fa399;
+      --moss: #7a9e7e;
+      --spray: rgba(200, 230, 220, 0.15);
     }
 
     * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -18,63 +18,117 @@
     html, body {
       height: 100%;
       background: var(--ink);
-      color: var(--snow);
+      color: #eef4f0;
       font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
       overflow-x: hidden;
     }
 
-    /* ========== STAGE ========== */
     .stage {
       position: relative;
       width: 100%;
-      min-height: 100vh;
+      height: 100vh;
       overflow: hidden;
     }
 
-    /* The landscape layer — revealed by clip-path */
     .landscape {
+      position: absolute;
+      inset: -8%;
+      background:
+        linear-gradient(to top, rgba(5,10,8,0.92) 0%, rgba(5,10,8,0.4) 32%, transparent 58%),
+        linear-gradient(to right, rgba(5,10,8,0.35) 0%, transparent 40%),
+        url("https://images.pexels.com/photos/30978220/pexels-photo-30978220.jpeg?auto=compress&cs=tinysrgb&w=2400") center 35% / cover no-repeat;
+      will-change: transform, clip-path;
+      clip-path: circle(0% at 50% 48%);
+      transform: scale(1.18);
+      transition:
+        clip-path 2.6s cubic-bezier(0.65, 0, 0.35, 1),
+        transform 18s cubic-bezier(0.22, 0.61, 0.36, 1);
+    }
+
+    .landscape.open {
+      clip-path: circle(160% at 50% 48%);
+      transform: scale(1.05);
+    }
+
+    .landscape.live {
+      animation: drift 28s ease-in-out infinite alternate;
+    }
+
+    @keyframes drift {
+      0%   { transform: scale(1.05) translate(0, 0); }
+      100% { transform: scale(1.12) translate(-1.2%, 0.8%); }
+    }
+
+    .mist {
       position: absolute;
       inset: 0;
       background:
-        linear-gradient(to top, rgba(7,13,10,0.85) 0%, rgba(7,13,10,0.35) 28%, transparent 55%),
-        url("https://images.unsplash.com/photo-1539655442433-f7d7d867884f?w=2400&q=90") center 42% / cover no-repeat;
-      transform: scale(1.12);
-      /* Start fully clipped (invisible) */
-      clip-path: circle(0% at 50% 55%);
-      transition: clip-path 2.4s cubic-bezier(0.77, 0, 0.175, 1), transform 14s cubic-bezier(0.25, 0.1, 0.25, 1);
-    }
-
-    .landscape.revealed {
-      clip-path: circle(150% at 50% 55%);
-      transform: scale(1);
-    }
-
-    /* Soft vignette on top of the photo for depth */
-    .vignette {
-      position: absolute;
-      inset: 0;
-      background: radial-gradient(ellipse 80% 70% at 50% 45%, transparent 30%, rgba(7,13,10,0.55) 100%);
-      pointer-events: none;
+        radial-gradient(ellipse 90% 50% at 50% 70%, rgba(180, 210, 200, 0.12) 0%, transparent 55%),
+        radial-gradient(ellipse 60% 40% at 70% 40%, rgba(160, 200, 190, 0.08) 0%, transparent 50%);
       opacity: 0;
-      transition: opacity 2s ease 0.8s;
+      transition: opacity 2.5s ease 1.2s;
+      pointer-events: none;
+      mix-blend-mode: screen;
     }
 
-    .landscape.revealed ~ .vignette {
+    .landscape.open ~ .mist {
       opacity: 1;
     }
 
-    /* Content that sits on top once the landscape is open */
+    .spray {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      opacity: 0;
+      transition: opacity 2s ease 1.8s;
+    }
+
+    .landscape.open ~ .spray {
+      opacity: 1;
+    }
+
+    .particle {
+      position: absolute;
+      width: 3px;
+      height: 3px;
+      background: rgba(220, 240, 230, 0.45);
+      border-radius: 50%;
+      filter: blur(1px);
+      animation: rise linear infinite;
+    }
+
+    @keyframes rise {
+      0%   { transform: translateY(110vh) scale(0.4); opacity: 0; }
+      15%  { opacity: 0.6; }
+      85%  { opacity: 0.3; }
+      100% { transform: translateY(-10vh) scale(1.1); opacity: 0; }
+    }
+
+    .vignette {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse 75% 65% at 50% 45%, transparent 25%, rgba(5,10,8,0.65) 100%);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 2s ease 1s;
+    }
+
+    .landscape.open ~ .vignette {
+      opacity: 1;
+    }
+
     .content {
       position: relative;
-      z-index: 2;
-      min-height: 100vh;
+      z-index: 5;
+      height: 100%;
       display: flex;
       flex-direction: column;
       justify-content: flex-end;
-      padding: 0 8vw 12vh;
+      padding: 0 7vw 11vh;
       opacity: 0;
-      transform: translateY(28px);
-      transition: opacity 1.2s ease 1.6s, transform 1.2s ease 1.6s;
+      transform: translateY(32px);
+      transition: opacity 1.4s ease 1.9s, transform 1.4s ease 1.9s;
     }
 
     .content.show {
@@ -83,42 +137,44 @@
     }
 
     .eyebrow {
-      font-size: 0.72rem;
-      letter-spacing: 0.22em;
+      font-size: 0.7rem;
+      letter-spacing: 0.24em;
       text-transform: uppercase;
-      color: var(--pine);
-      margin-bottom: 18px;
+      color: var(--moss);
+      margin-bottom: 16px;
     }
 
     h1 {
-      font-size: clamp(2.8rem, 7vw, 5rem);
+      font-size: clamp(2.9rem, 7.5vw, 5.2rem);
       font-weight: 500;
-      line-height: 1.05;
-      letter-spacing: -0.03em;
-      max-width: 11ch;
-      margin-bottom: 22px;
+      line-height: 1.02;
+      letter-spacing: -0.035em;
+      max-width: 12ch;
+      margin-bottom: 20px;
+      text-shadow: 0 2px 40px rgba(0,0,0,0.4);
     }
 
     .lead {
-      font-size: 1.15rem;
+      font-size: 1.12rem;
       color: var(--mist);
-      max-width: 36ch;
+      max-width: 34ch;
       line-height: 1.55;
-      margin-bottom: 40px;
+      margin-bottom: 36px;
+      text-shadow: 0 1px 20px rgba(0,0,0,0.35);
     }
 
     .meta {
       display: flex;
-      gap: 32px;
+      gap: 28px;
       flex-wrap: wrap;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       color: var(--fog);
     }
 
     .meta span {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 9px;
     }
 
     .meta span::before {
@@ -126,104 +182,98 @@
       width: 5px;
       height: 5px;
       border-radius: 50%;
-      background: var(--pine);
+      background: var(--moss);
+      box-shadow: 0 0 8px rgba(122, 158, 126, 0.6);
     }
 
-    /* ========== BELOW THE FOLD ========== */
     .below {
       background: var(--ink);
-      padding: 100px 8vw 80px;
+      padding: 90px 7vw 70px;
     }
 
-    .below-inner {
-      max-width: 720px;
-    }
+    .below-inner { max-width: 680px; }
 
     .label {
-      font-size: 0.7rem;
-      letter-spacing: 0.18em;
+      font-size: 0.68rem;
+      letter-spacing: 0.2em;
       text-transform: uppercase;
-      color: var(--pine);
-      margin-bottom: 14px;
+      color: var(--moss);
+      margin-bottom: 12px;
     }
 
     .below h2 {
-      font-size: clamp(1.6rem, 3.5vw, 2rem);
+      font-size: clamp(1.55rem, 3.2vw, 1.95rem);
       font-weight: 500;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
       letter-spacing: -0.02em;
     }
 
     .below p {
       color: var(--fog);
-      font-size: 1.05rem;
+      font-size: 1.02rem;
       line-height: 1.65;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
     }
 
     .cards {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: 16px;
-      margin-top: 48px;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 14px;
+      margin-top: 40px;
     }
 
     .card {
-      border: 1px solid rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.07);
       border-radius: 14px;
-      padding: 22px 20px;
-      background: rgba(255,255,255,0.03);
+      padding: 20px 18px;
+      background: rgba(255,255,255,0.025);
     }
 
     .card h3 {
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       font-weight: 500;
-      margin-bottom: 8px;
+      margin-bottom: 7px;
     }
 
     .card p {
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       color: var(--fog);
       margin: 0;
       line-height: 1.5;
     }
 
-    /* Build section */
     .build {
-      margin-top: 80px;
-      padding-top: 60px;
-      border-top: 1px solid rgba(255,255,255,0.08);
+      margin-top: 70px;
+      padding-top: 50px;
+      border-top: 1px solid rgba(255,255,255,0.07);
     }
 
     .build h3 {
-      font-size: 1.15rem;
+      font-size: 1.1rem;
       font-weight: 500;
-      margin: 28px 0 12px;
+      margin: 26px 0 10px;
     }
 
     .build ul, .build ol {
-      margin: 12px 0 0 18px;
+      margin: 10px 0 0 18px;
       color: var(--fog);
-      font-size: 0.95rem;
+      font-size: 0.93rem;
     }
 
-    .build li {
-      margin-bottom: 7px;
-      line-height: 1.5;
-    }
+    .build li { margin-bottom: 6px; line-height: 1.5; }
 
     footer {
       text-align: center;
-      padding: 50px 24px 40px;
+      padding: 40px 24px 36px;
       color: var(--fog);
-      font-size: 0.82rem;
-      opacity: 0.7;
+      font-size: 0.8rem;
+      opacity: 0.65;
     }
 
     @media (max-width: 600px) {
-      .content { padding: 0 6vw 10vh; }
-      .below { padding: 70px 6vw 60px; }
-      .meta { gap: 18px; }
+      .content { padding: 0 6vw 9vh; }
+      .below { padding: 60px 6vw 50px; }
+      .meta { gap: 16px; }
     }
   </style>
 </head>
@@ -231,18 +281,20 @@
 
   <div class="stage">
     <div class="landscape" id="landscape"></div>
+    <div class="mist"></div>
+    <div class="spray" id="spray"></div>
     <div class="vignette"></div>
 
     <div class="content" id="content">
-      <div class="eyebrow">North Cascades · Washington</div>
-      <h1>Still water.<br>High country.</h1>
+      <div class="eyebrow">Snoqualmie Falls · Washington</div>
+      <h1>The river<br>keeps falling.</h1>
       <p class="lead">
-        A real photograph of Mount Shuksan reflected in Picture Lake. The page opens with a single, deliberate reveal.
+        A real photograph of Snoqualmie Falls. The page opens with an expanding circle, then the landscape slowly drifts — like standing at the overlook.
       </p>
       <div class="meta">
-        <span>Real landscape</span>
-        <span>Clip-path circle expand</span>
-        <span>No generated images</span>
+        <span>Real location</span>
+        <span>Expanding reveal</span>
+        <span>Subtle continuous motion</span>
       </div>
     </div>
   </div>
@@ -250,23 +302,23 @@
   <div class="below">
     <div class="below-inner">
       <div class="label">About this page</div>
-      <h2>One motion. One place.</h2>
+      <h2>Water in motion.</h2>
       <p>
-        The opening is a CSS clip-path that starts as a tiny circle and expands until the entire landscape is visible. The photograph then slowly settles from a slight zoom. Everything else is kept quiet so the place can do the work.
+        The photograph is of Snoqualmie Falls, a short drive from Seattle. The opening uses a CSS clip-path circle that grows from the center. After it opens, a slow drift keeps the image from feeling frozen, and light spray particles rise like mist from the plunge pool.
       </p>
 
       <div class="cards">
         <div class="card">
           <h3>The reveal</h3>
-          <p>A circle grows from the center of the frame until it covers the full viewport. Pure CSS, no libraries.</p>
+          <p>Circle expands from the middle of the frame until the full landscape is visible.</p>
         </div>
         <div class="card">
-          <h3>The photograph</h3>
-          <p>Mount Shuksan and Picture Lake, North Cascades. A classic Pacific Northwest reflection scene.</p>
+          <h3>The drift</h3>
+          <p>After the reveal, the image continues a very slow zoom and shift so it feels alive.</p>
         </div>
         <div class="card">
-          <h3>The point</h3>
-          <p>Show that a single well-chosen image and one intentional motion can feel stronger than many effects stacked together.</p>
+          <h3>The spray</h3>
+          <p>Light particles rise continuously — a simple stand-in for the real mist at the falls.</p>
         </div>
       </div>
 
@@ -274,57 +326,70 @@
         <div class="label">Build Your Own</div>
         <h2>How this was made</h2>
         <p>
-          Smallest useful goal first: a page that exists, then a page that feels like a place, then a page that other people can open.
+          Start small. Get a page online. Then make it feel like a real place. Then keep improving it.
         </p>
 
         <h3>Student Guide</h3>
-        <p style="color:var(--fog)">Talk to the assistant in normal language:</p>
+        <p style="color:var(--fog)">You can say things like:</p>
         <ul>
-          <li>“Use a real Pacific Northwest mountain lake photo.”</li>
+          <li>“Use a real photo of Snoqualmie Falls in Washington.”</li>
           <li>“Open the page with a circle that expands from the center.”</li>
-          <li>“Keep the colors quiet and let the landscape be the main thing.”</li>
-          <li>“Add a short explanation of how it was built.”</li>
+          <li>“After it opens, make the image slowly drift so it doesn’t feel static.”</li>
+          <li>“Add soft rising mist particles.”</li>
         </ul>
-        <p style="color:var(--fog); margin-top:14px">You describe the feeling. The assistant handles the details. Then you look at the result and ask for the next change.</p>
+        <p style="color:var(--fog); margin-top:12px">Describe the feeling. The assistant builds it. Then you look and ask for the next change.</p>
 
         <h3>Teacher / Parent Guide</h3>
         <ul>
-          <li>Start tiny. A working page is more valuable than an unfinished complex idea.</li>
-          <li>Ownership comes from personalization — even one real photograph makes it theirs.</li>
-          <li>Publishing is a concrete moment. Seeing the live link is when it becomes real.</li>
-          <li>Understanding can follow seeing. The student experiences the result first, then asks how.</li>
-          <li>Iteration is fast when the AI does the building. The student’s job is to notice and direct.</li>
+          <li>A working page first. Complexity later.</li>
+          <li>Ownership comes from choosing a real place and directing the feeling.</li>
+          <li>Seeing the live link is the moment it becomes real.</li>
+          <li>Understanding follows seeing — experience first, then ask how.</li>
+          <li>Iteration is fast. The student’s job is to notice and steer.</li>
         </ul>
 
         <h3>Prompt history (kept current)</h3>
         <ol>
-          <li>Simple personal page + student/teacher guides focused on understanding.</li>
-          <li>Smallest goal: blank page → live link → iterate. AI builds, student directs.</li>
-          <li>Prefer GitHub Pages. Student guide in the assistant’s voice.</li>
-          <li>Stand up a real test page in a public repo.</li>
-          <li>Make it cool with hover explanations for effects.</li>
-          <li>Add Build Your Own section with guides + accurate abbreviated prompt history.</li>
-          <li>Clip-path reveal using a real Pacific Northwest mountain + forest + water photograph.</li>
-          <li>Revise: previous reveal felt lackluster. Rebuild with a stronger circular expand and more atmospheric treatment of the landscape.</li>
+          <li>Simple personal page + student/teacher guides.</li>
+          <li>Smallest goal: blank page → live link → iterate.</li>
+          <li>Prefer GitHub Pages.</li>
+          <li>Stand up a real test page.</li>
+          <li>Cool effects with hover explanations.</li>
+          <li>Build Your Own section + accurate prompt history.</li>
+          <li>Clip-path reveal with real PNW mountain lake photo.</li>
+          <li>Previous version felt lackluster — stronger circular expand.</li>
+          <li>Switch to Snoqualmie Falls waterfall scene + continuous drift + spray particles for more visual life.</li>
         </ol>
       </div>
     </div>
   </div>
 
   <footer>
-    Living demo · Updated as the page evolves · Real landscape photograph
+    Living demo · Snoqualmie Falls, Washington · Real photograph
   </footer>
 
   <script>
     const landscape = document.getElementById('landscape');
     const content = document.getElementById('content');
+    const spray = document.getElementById('spray');
 
-    // Start the reveal shortly after load so the black frame is felt
+    for (let i = 0; i < 36; i++) {
+      const p = document.createElement('div');
+      p.className = 'particle';
+      p.style.left = (8 + Math.random() * 84) + '%';
+      p.style.animationDuration = (9 + Math.random() * 14) + 's';
+      p.style.animationDelay = (Math.random() * 10) + 's';
+      p.style.width = p.style.height = (1.5 + Math.random() * 3) + 'px';
+      p.style.opacity = 0.2 + Math.random() * 0.4;
+      spray.appendChild(p);
+    }
+
     requestAnimationFrame(() => {
       setTimeout(() => {
-        landscape.classList.add('revealed');
+        landscape.classList.add('open');
         content.classList.add('show');
-      }, 420);
+        setTimeout(() => landscape.classList.add('live'), 2700);
+      }, 380);
     });
   </script>
 </body>
