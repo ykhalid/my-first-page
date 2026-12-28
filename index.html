@@ -49,6 +49,11 @@
     .build h3 { font-size: 1.08rem; font-weight: 500; margin: 22px 0 10px; }
     .build ul, .build ol { margin: 8px 0 0 18px; color: var(--fog); font-size: 0.93rem; }
     .build li { margin-bottom: 6px; line-height: 1.5; }
+    details.minigame { margin-top: 40px; border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 16px 18px; background: rgba(255,255,255,0.03); }
+    details.minigame summary { cursor: pointer; font-weight: 500; font-size: 1rem; color: #eef4f0; }
+    details.minigame summary:hover { color: var(--moss); }
+    details.minigame[open] summary { margin-bottom: 12px; }
+    .minigame-frame { width: 100%; height: 70vh; border: none; border-radius: 8px; background: #111; }
     footer { text-align: center; padding: 36px 24px; color: var(--fog); font-size: 0.8rem; opacity: 0.65; }
     @media (max-width: 600px) { .content { padding: 0 6vw 9vh; } .below { padding: 56px 6vw 48px; } }
   </style>
@@ -78,6 +83,14 @@
         <div class="card"><h3>The particles</h3><p>Canvas particles rise like mist. They move without input and respond to mouse or touch.</p></div>
         <div class="card"><h3>Why this matters</h3><p>It is the smallest step from CSS animation into real graphics programming that works on phones.</p></div>
       </div>
+
+      <details class="minigame">
+        <summary>Minigame — Sage under the waterfall</summary>
+        <p style="color:var(--fog); margin-bottom:12px;">Move through the falling water to part it. Hold the stream open too long and the sage loses concentration.</p>
+        <iframe class="minigame-frame" src="minigame.html" title="Sage Mode minigame"></iframe>
+        <p style="margin-top:10px; font-size:0.85rem;"><a href="minigame.html" style="color:var(--moss);">Open full page</a></p>
+      </details>
+
       <div class="build">
         <div class="label">Build Your Own</div>
         <h2>How a page gets made</h2>
@@ -114,6 +127,7 @@
           <li>Switch to Snoqualmie Falls photo with continuous drift and CSS mist particles.</li>
           <li>Keep Student and Teacher guides general; current-state details only in prompt history.</li>
           <li>Replace CSS particles with a proper canvas particle system that rises on its own and reacts to mouse or touch.</li>
+          <li>Add a collapsible minigame section with an interactive waterfall scene.</li>
         </ol>
       </div>
     </div>
