@@ -9,13 +9,21 @@
 body { background:#111; overflow:hidden; height:100vh; font-family:system-ui,sans-serif; }
 #scene {
   position:relative; width:100vw; height:100vh;
-  background:url('https://images.pexels.com/photos/30978220/pexels-photo-30978220.jpeg?auto=compress&cs=tinysrgb&w=1600') center/cover no-repeat;
+  background:url('sprites/pixel-bg.jpg') center/cover no-repeat;
+  image-rendering:pixelated;
 }
 #character {
   position:absolute; left:50%; bottom:4%;
   transform:translateX(-50%);
   height:58vh; width:auto;
+  image-rendering:pixelated;
   pointer-events:none;
+}
+#character.wag { animation:wag 0.35s steps(2) infinite; }
+@keyframes wag {
+  0% { transform:translateX(-50%) rotate(0deg); }
+  50% { transform:translateX(-50%) rotate(-8deg); }
+  100% { transform:translateX(-50%) rotate(6deg); }
 }
 canvas { position:absolute; inset:0; pointer-events:none; }
 #ui {
@@ -33,16 +41,22 @@ canvas { position:absolute; inset:0; pointer-events:none; }
 </head>
 <body>
 <div id="scene">
-  <div id="character" style="font-size:4rem; color:#fff; text-align:center;">⚡</div>
+  <img id="character" src="sprites/naruto-base.png" alt="Naruto">
   <canvas id="water"></canvas>
-  <div id="ui">Move through the water to part it. Hold to disrupt.</div>
-  <div id="msg">Sage Mode disrupted.</div>
+  <div id="ui">Hold the water split to disrupt Sage Mode.</div>
+  <div id="msg">Hey! Don't mess with my training!</div>
 </div>
 <script>
 const canvas = document.getElementById('water');
 const ctx = canvas.getContext('2d');
+const char = document.getElementById('character');
 const msg = document.getElementById('msg');
 const scene = document.getElementById('scene');
+const FRAMES = [
+  'sprites/naruto-base.png',
+  'sprites/naruto-open.png',
+  'sprites/naruto-angry.png'
+];
 let W, H;
 function resize() {
   W = canvas.width = scene.clientWidth;
@@ -74,6 +88,7 @@ window.addEventListener('touchmove', e => { if(e.touches[0]) setP(e.touches[0].c
 window.addEventListener('mouseleave', () => pointer.on = false);
 window.addEventListener('touchend', () => pointer.on = false);
 let interrupt = 0;
+let frame = 0;
 function loop() {
   ctx.clearRect(0,0,W,H);
   let hit = false;
@@ -103,8 +118,20 @@ function loop() {
   }
   if (hit) interrupt += 0.016;
   else interrupt = Math.max(0, interrupt - 0.03);
-  if (interrupt > 2.0) msg.classList.add('show');
-  else msg.classList.remove('show');
+  let next = 0;
+  if (interrupt > 2.0) next = 2;
+  else if (interrupt > 0.7) next = 1;
+  if (next !== frame) {
+    frame = next;
+    char.src = FRAMES[frame];
+    if (frame === 2) {
+      char.classList.add('wag');
+      msg.classList.add('show');
+    } else {
+      char.classList.remove('wag');
+      msg.classList.remove('show');
+    }
+  }
   requestAnimationFrame(loop);
 }
 loop();
