@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sage Mode Minigame</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body { background:#111; overflow:hidden; height:100vh; font-family:system-ui,sans-serif; }
+#scene {
+  position:relative; width:100vw; height:100vh;
+  background:url('https://images.pexels.com/photos/30978220/pexels-photo-30978220.jpeg?auto=compress&cs=tinysrgb&w=1600') center/cover no-repeat;
+}
+#character {
+  position:absolute; left:50%; bottom:4%;
+  transform:translateX(-50%);
+  height:58vh; width:auto;
+  pointer-events:none;
+}
+canvas { position:absolute; inset:0; pointer-events:none; }
+#ui {
+  position:absolute; top:12px; left:12px;
+  color:#fff; background:rgba(0,0,0,0.5);
+  padding:8px 12px; border-radius:4px; font-size:0.85rem; z-index:5;
+}
+#msg {
+  position:absolute; bottom:16px; left:50%; transform:translateX(-50%);
+  color:#ffccaa; font-size:1rem; opacity:0; transition:opacity 0.3s;
+  text-shadow:0 2px 8px #000; z-index:5;
+}
+#msg.show { opacity:1; }
+</style>
+</head>
+<body>
+<div id="scene">
+  <div id="character" style="font-size:4rem; color:#fff; text-align:center;">⚡</div>
+  <canvas id="water"></canvas>
+  <div id="ui">Move through the water to part it. Hold to disrupt.</div>
+  <div id="msg">Sage Mode disrupted.</div>
+</div>
+<script>
+const canvas = document.getElementById('water');
+const ctx = canvas.getContext('2d');
+const msg = document.getElementById('msg');
+const scene = document.getElementById('scene');
+let W, H;
+function resize() {
+  W = canvas.width = scene.clientWidth;
+  H = canvas.height = scene.clientHeight;
+}
+resize();
+window.addEventListener('resize', resize);
+const drops = [];
+for (let i = 0; i < 420; i++) drops.push(makeDrop(true));
+function makeDrop(init) {
+  return {
+    x: Math.random() * W,
+    y: init ? Math.random() * H * 0.7 : -10 - Math.random() * 40,
+    vy: 2.4 + Math.random() * 2.8,
+    vx: 0,
+    len: 10 + Math.random() * 16,
+    a: 0.25 + Math.random() * 0.4
+  };
+}
+let pointer = {x:-999, y:-999, on:false};
+function setP(x,y) {
+  const r = canvas.getBoundingClientRect();
+  pointer.x = x - r.left;
+  pointer.y = y - r.top;
+  pointer.on = true;
+}
+window.addEventListener('mousemove', e => setP(e.clientX, e.clientY));
+window.addEventListener('touchmove', e => { if(e.touches[0]) setP(e.touches[0].clientX, e.touches[0].clientY); }, {passive:true});
+window.addEventListener('mouseleave', () => pointer.on = false);
+window.addEventListener('touchend', () => pointer.on = false);
+let interrupt = 0;
+function loop() {
+  ctx.clearRect(0,0,W,H);
+  let hit = false;
+  for (const d of drops) {
+    if (pointer.on) {
+      const dx = d.x - pointer.x, dy = d.y - pointer.y;
+      const dist = Math.sqrt(dx*dx + dy*dy);
+      if (dist < 100 && d.y > H*0.08 && d.y < H*0.75) {
+        hit = true;
+        d.vx += Math.sign(dx||1) * (1-dist/100) * 0.35;
+      }
+    }
+    d.vx *= 0.94;
+    d.x += d.vx;
+    d.y += d.vy;
+    if (d.y > H + 15) {
+      d.x = Math.random() * W;
+      d.y = -10 - Math.random() * 30;
+      d.vx = 0;
+    }
+    ctx.strokeStyle = `rgba(195,220,235,${d.a})`;
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(d.x, d.y);
+    ctx.lineTo(d.x - d.vx * 1.5, d.y - d.len);
+    ctx.stroke();
+  }
+  if (hit) interrupt += 0.016;
+  else interrupt = Math.max(0, interrupt - 0.03);
+  if (interrupt > 2.0) msg.classList.add('show');
+  else msg.classList.remove('show');
+  requestAnimationFrame(loop);
+}
+loop();
+</script>
+</body>
+</html>
